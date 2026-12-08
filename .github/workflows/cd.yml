@@ -4,30 +4,58 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   docker-build:
     name: Construir y validar imagen Docker
-    if: hashFiles('Dockerfile') != ''
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout del repositorio
         uses: actions/checkout@v4
 
+      - name: Comprobar existencia de Dockerfile
+        id: check_dockerfile
+        run: |
+          if [ -f Dockerfile ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Configurar Docker Buildx
+        if: steps.check_dockerfile.outputs.exists == 'true'
         uses: docker/setup-buildx-action@v3
 
       - name: Construir imagen Docker de la API
+        if: steps.check_dockerfile.outputs.exists == 'true'
         run: docker build -t stroke-risk-api:${{ github.sha }} .
 
       - name: Validar imagen Docker
+        if: steps.check_dockerfile.outputs.exists == 'true'
         run: docker image inspect stroke-risk-api:${{ github.sha }} > /dev/null
+
+      - name: Resumen de validación Docker
+        run: |
+          if [ "${{ steps.check_dockerfile.outputs.exists }}" = "true" ]; then
+            echo "### Docker Build OK" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Imagen validada: \`stroke-risk-api:${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Validación pre-Docker OK" >> "$GITHUB_STEP_SUMMARY"
+            echo "- \`Dockerfile\` aún no existe (Hito 4 / Nivel 🟠 Avanzado). Validación omitida limpiamente." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   deploy-render:
     name: Desplegar en Render
     needs: docker-build
-    if: always() && (needs.docker-build.result == 'success' || needs.docker-build.result == 'skipped')
     runs-on: ubuntu-latest
 
     steps:
@@ -36,8 +64,15 @@ jobs:
           RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
           if [ -n "$RENDER_DEPLOY_HOOK" ]; then
-            curl -fsSL -X POST "$RENDER_DEPLOY_HOOK"
-            echo "Deploy hook de Render disparado correctamente."
+            curl --retry 3 -fsSL -X POST "$RENDER_DEPLOY_HOOK"
+            {
+              echo "### Despliegue Render OK"
+              echo "- Deploy hook disparado correctamente tras merge a \`main\`."
+            } >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "RENDER_DEPLOY_HOOK no configurado; despliegue omitido."
+            echo "::notice::RENDER_DEPLOY_HOOK no configurado; despliegue en Render omitido limpiamente."
+            {
+              echo "### Despliegue Render omitido"
+              echo "- \`RENDER_DEPLOY_HOOK\` aún no está configurado en Secrets del repositorio."
+            } >> "$GITHUB_STEP_SUMMARY"
           fi

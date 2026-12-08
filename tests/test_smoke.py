@@ -1,4 +1,4 @@
-"""Tests de humo iniciales para validar el esqueleto del repositorio."""
+"""Tests de humo iniciales para validar el esqueleto del repositorio y los workflows."""
 
 from pathlib import Path
 
@@ -11,12 +11,21 @@ REQUIRED_DIRS = (
     "api",
     "modelos",
     "tests",
+    "obsidian-vault",
 )
 
 REQUIRED_FILES = (
     ".gitignore",
     ".env.example",
     "requirements.txt",
+    "pyproject.toml",
+    "CONTRIBUTING.md",
+)
+
+REQUIRED_WORKFLOWS = (
+    "ci.yml",
+    "cd.yml",
+    "project-automation.yml",
 )
 
 
@@ -41,3 +50,21 @@ def test_packages_are_importable() -> None:
     assert src is not None
     assert api is not None
     assert tests is not None
+
+
+def test_github_workflows_do_not_use_job_level_hashfiles() -> None:
+    """Verifica que existen los workflows clave y no usan hashFiles() a nivel de job."""
+    workflows_dir = ROOT_DIR / ".github" / "workflows"
+    assert workflows_dir.is_dir(), "Falta la carpeta .github/workflows"
+
+    for wf_name in REQUIRED_WORKFLOWS:
+        wf_path = workflows_dir / wf_name
+        assert wf_path.is_file(), f"Falta el workflow: {wf_name}"
+
+    for wf_path in workflows_dir.glob("*.yml"):
+        lines = wf_path.read_text(encoding="utf-8").splitlines()
+        for lineno, line in enumerate(lines, start=1):
+            if line.startswith("    if:") and "hashFiles(" in line:
+                raise AssertionError(
+                    f"{wf_path.name}:{lineno} usa hashFiles() en condición a nivel de job"
+                )

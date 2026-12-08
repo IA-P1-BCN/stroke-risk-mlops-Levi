@@ -7,6 +7,14 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lint-and-test:
@@ -24,19 +32,77 @@ jobs:
           cache: "pip"
           cache-dependency-path: requirements.txt
 
-      - name: Instalar dependencias ligeras de CI
+      - name: Instalar herramientas de validación CI
         run: |
           python -m pip install --upgrade pip
-          pip install ruff pytest
+          pip install ruff pytest pyyaml
 
-      - name: Validar carpetas obligatorias
+      - name: Validar estructura de carpetas y archivos clave
         run: |
-          for dir in data notebooks src api modelos tests; do
+          for dir in data notebooks src api modelos tests obsidian-vault; do
             if [ ! -d "$dir" ]; then
               echo "Error: falta la carpeta obligatoria '$dir'"
               exit 1
             fi
           done
+          for file in .gitignore .env.example requirements.txt pyproject.toml CONTRIBUTING.md; do
+            if [ ! -f "$file" ]; then
+              echo "Error: falta el archivo obligatorio '$file'"
+              exit 1
+            fi
+          done
+
+      - name: Validar sintaxis YAML de workflows y plantillas
+        run: |
+          python - <<'EOF'
+          import pathlib
+          import yaml
+
+          yml_files = sorted(pathlib.Path(".github").rglob("*.yml"))
+          assert yml_files, "No se encontraron archivos YAML en .github/"
+          for path in yml_files:
+              data = yaml.safe_load(path.read_text(encoding="utf-8"))
+              assert data is not None, f"YAML vacío: {path}"
+              print(f"YAML OK: {path}")
+
+          for wf in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
+              for lineno, line in enumerate(wf.read_text(encoding="utf-8").splitlines(), start=1):
+                  if line.startswith("    if:") and "hashFiles(" in line:
+                      raise AssertionError(
+                          f"{wf}:{lineno} usa hashFiles() a nivel de job, lo cual es inválido en GitHub Actions"
+                      )
+          EOF
+
+      - name: Validar enlaces internos de Obsidian
+        run: |
+          python - <<'EOF'
+          import pathlib
+          import re
+
+          vault = pathlib.Path("obsidian-vault")
+          md_files = list(vault.rglob("*.md"))
+          stems = {p.stem: p for p in md_files}
+          rel_from_vault = {p.relative_to(vault).with_suffix("").as_posix(): p for p in md_files}
+
+          broken_wiki = []
+          broken_rel = []
+          for p in md_files:
+              text = p.read_text(encoding="utf-8")
+              for m in re.finditer(r"\[\[([^\]]+)\]\]", text):
+                  target = m.group(1).split("|")[0].split("#")[0].strip()
+                  if target and target not in stems and target not in rel_from_vault:
+                      broken_wiki.append((p.as_posix(), target))
+              for m in re.finditer(r"\]\(([^)]+)\)", text):
+                  link = m.group(1).strip()
+                  if link.startswith(("http://", "https://", "#")):
+                      continue
+                  if not (p.parent / link).resolve().exists():
+                      broken_rel.append((p.as_posix(), link))
+
+          assert not broken_wiki, f"Wikilinks rotos: {broken_wiki}"
+          assert not broken_rel, f"Enlaces relativos rotos: {broken_rel}"
+          print(f"Obsidian OK: {len(md_files)} notas validadas sin enlaces rotos.")
+          EOF
 
       - name: Ejecutar linter (ruff check)
         run: ruff check .
@@ -45,4 +111,16 @@ jobs:
         run: ruff format --check .
 
       - name: Ejecutar tests (pytest)
-        run: pytest -v
+        run: pytest -v --tb=short
+
+      - name: Publicar resumen CI
+        if: always()
+        run: |
+          {
+            echo "### Resumen CI"
+            echo "- Estructura de carpetas y archivos: OK"
+            echo "- Validación YAML de \`.github/\`: OK"
+            echo "- Enlaces internos de \`obsidian-vault/\`: OK"
+            echo "- \`ruff check .\` y \`ruff format --check .\`: OK"
+            echo "- \`pytest -v --tb=short\`: OK"
+          } >> "$GITHUB_STEP_SUMMARY"

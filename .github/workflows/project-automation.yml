@@ -14,10 +14,9 @@ permissions:
 
 # Configuración requerida en el repositorio / organización:
 # 1. Variable de repositorio `vars.PROJECT_URL`:
-#    Placeholder de ejemplo: https://github.com/orgs/IA-P1-BCN/projects/1
-#    (o https://github.com/users/<GITHUB_OWNER>/projects/<PROJECT_NUMBER>)
-# 2. Secreto `secrets.PROJECTS_TOKEN` (PAT classic/fine-grained con permiso `project` y `repo`)
-#    para proyectos de organización o usuario. Si no existe, se usa `secrets.GITHUB_TOKEN`.
+#    Ejemplo: https://github.com/orgs/IA-P1-BCN/projects/<PROJECT_NUMBER>
+# 2. Secreto `secrets.PROJECTS_TOKEN` (PAT con permisos `project` y `repo`)
+#    necesario para editar GitHub Projects V2 de organización o usuario.
 
 jobs:
   auto-label-issue:
@@ -66,23 +65,36 @@ jobs:
   sync-project-board:
     runs-on: ubuntu-latest
     steps:
-      - name: Verificar configuración de PROJECT_URL
-        if: ${{ vars.PROJECT_URL == '' }}
+      - name: Verificar configuración de PROJECT_URL y PROJECTS_TOKEN
+        id: check-config
+        env:
+          PROJECTS_TOKEN: ${{ secrets.PROJECTS_TOKEN }}
+          PROJECT_URL: ${{ vars.PROJECT_URL }}
         run: |
-          echo "::notice::vars.PROJECT_URL no está configurada. Define vars.PROJECT_URL (ej. https://github.com/orgs/GITHUB_OWNER/projects/PROJECT_NUMBER) para activar la sincronización con GitHub Projects V2."
+          if [ -n "$PROJECTS_TOKEN" ] && [ -n "$PROJECT_URL" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Sincronización automática omitida: configura vars.PROJECT_URL y el secreto PROJECTS_TOKEN (PAT con scopes repo y project)."
+            {
+              echo "### Sincronización con GitHub Projects omitida"
+              echo "- \`vars.PROJECT_URL\` configurada: $([ -n "$PROJECT_URL" ] && echo 'sí' || echo 'no')"
+              echo "- \`secrets.PROJECTS_TOKEN\` configurado: $([ -n "$PROJECTS_TOKEN" ] && echo 'sí' || echo 'no')"
+              echo "- Añade un PAT con permisos \`repo\` y \`project\` como secreto \`PROJECTS_TOKEN\` para habilitar la automatización completa en Projects V2."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Añadir Issue o PR a GitHub Projects V2
         id: add-to-project
-        if: ${{ vars.PROJECT_URL != '' }}
+        if: steps.check-config.outputs.ready == 'true'
         uses: actions/add-to-project@v1.0.2
         with:
-          # Placeholder documentado: https://github.com/orgs/GITHUB_OWNER/projects/PROJECT_NUMBER
           project-url: ${{ vars.PROJECT_URL }}
-          github-token: ${{ secrets.PROJECTS_TOKEN || secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.PROJECTS_TOKEN }}
 
       - name: Determinar estado objetivo en el tablero
         id: target-status
-        if: ${{ vars.PROJECT_URL != '' }}
+        if: steps.check-config.outputs.ready == 'true'
         uses: actions/github-script@v7
         with:
           script: |
@@ -91,11 +103,7 @@ jobs:
             let status = 'To Do';
 
             if (event === 'issues') {
-              if (action === 'closed') {
-                status = 'Done';
-              } else {
-                status = 'To Do';
-              }
+              status = action === 'closed' ? 'Done' : 'To Do';
             } else if (event === 'pull_request') {
               const pr = context.payload.pull_request;
               if (action === 'closed') {
@@ -110,14 +118,14 @@ jobs:
             core.setOutput('status', status);
             core.info(`Estado objetivo calculado: ${status}`);
 
-      - name: Actualizar columna Status en GitHub Projects V2
-        if: ${{ vars.PROJECT_URL != '' && steps.add-to-project.outputs.itemId != '' }}
+      - name: Actualizar columna Status en GitHub Projects V2 (y en Issues vinculadas)
+        if: steps.check-config.outputs.ready == 'true'
         uses: actions/github-script@v7
         with:
-          github-token: ${{ secrets.PROJECTS_TOKEN || secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.PROJECTS_TOKEN }}
           script: |
             const projectUrl = '${{ vars.PROJECT_URL }}';
-            const itemId = '${{ steps.add-to-project.outputs.itemId }}';
+            const prItemId = '${{ steps.add-to-project.outputs.itemId }}';
             const targetStatus = '${{ steps.target-status.outputs.status }}';
 
             const urlMatch = projectUrl.match(/github\.com\/(orgs|users)\/([^/]+)\/projects\/(\d+)/);
@@ -156,8 +164,9 @@ jobs:
               return;
             }
 
+            const normalize = (value) => value.replace(/\s+/g, '').toLowerCase();
             const option = project.field.options.find(
-              (o) => o.name.toLowerCase() === targetStatus.toLowerCase()
+              (o) => normalize(o.name) === normalize(targetStatus)
             );
             if (!option) {
               core.warning(`No existe la opción "${targetStatus}" en el campo Status del tablero.`);
@@ -181,11 +190,61 @@ jobs:
               }
             `;
 
-            await github.graphql(updateMutation, {
-              projectId: project.id,
-              itemId,
-              fieldId: project.field.id,
-              optionId: option.id,
-            });
+            const itemIdsToUpdate = [];
+            if (prItemId) {
+              itemIdsToUpdate.push(prItemId);
+            }
 
-            core.info(`Item ${itemId} movido a "${targetStatus}".`);
+            if (context.eventName === 'pull_request') {
+              const body = context.payload.pull_request.body || '';
+              const linkedNumbers = [...body.matchAll(/(?:Closes|Fixes|Resolves)\s+#(\d+)/gi)].map(
+                (m) => parseInt(m[1], 10)
+              );
+
+              if (linkedNumbers.length > 0) {
+                const itemsQuery = `
+                  query($owner: String!, $number: Int!) {
+                    ${ownerField}(login: $owner) {
+                      projectV2(number: $number) {
+                        items(first: 100) {
+                          nodes {
+                            id
+                            content {
+                              ... on Issue {
+                                number
+                                repository {
+                                  nameWithOwner
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                `;
+                const itemsRes = await github.graphql(itemsQuery, { owner, number: projectNumber });
+                const nodes = itemsRes[ownerField]?.projectV2?.items?.nodes || [];
+                const repoFullName = `${context.repo.owner}/${context.repo.repo}`;
+                for (const node of nodes) {
+                  if (
+                    node.content &&
+                    node.content.repository?.nameWithOwner === repoFullName &&
+                    linkedNumbers.includes(node.content.number)
+                  ) {
+                    itemIdsToUpdate.push(node.id);
+                  }
+                }
+              }
+            }
+
+            const uniqueIds = [...new Set(itemIdsToUpdate)];
+            for (const itemId of uniqueIds) {
+              await github.graphql(updateMutation, {
+                projectId: project.id,
+                itemId,
+                fieldId: project.field.id,
+                optionId: option.id,
+              });
+              core.info(`Item ${itemId} movido a "${option.name}".`);
+            }
