@@ -1515,8 +1515,7 @@ def ensure_daily_standup_items(
             issue_url = matched["url"]
             issue_num = int(matched["number"])
             needs_edit = (
-                matched["title"] != entry.title
-                or matched.get("body", "").strip() != formatted_body
+                matched["title"] != entry.title or matched.get("body", "").strip() != formatted_body
             )
             if needs_edit:
                 run_gh(
