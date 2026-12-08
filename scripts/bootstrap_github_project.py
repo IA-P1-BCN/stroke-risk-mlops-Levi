@@ -12,9 +12,25 @@ REPO = "IA-P1-BCN/stroke-risk-mlops-Levi"
 REPO_NAME = "stroke-risk-mlops-Levi"
 ORG_OWNER = "IA-P1-BCN"
 PROJECT_TITLE = "Stroke Risk MLOps — Levi"
+PROJECT_DEADLINE = "2026-12-18"
 PROJECT_DESCRIPTION = (
-    "Tablero Kanban MLOps — Clasificación de Riesgo de Ictus (5 Hitos · Niveles 🟢/🟡/🟠)"
+    "Tablero Kanban MLOps — Clasificación de Riesgo de Ictus "
+    "(5 Hitos · Niveles 🟢/🟡/🟠 · Meta: 2026-12-18)"
 )
+PROJECT_README = """# Stroke Risk MLOps — Levi (Meta: 2026-12-18)
+
+Tablero Kanban ágil alineado con `docs/briefing_ictus_alumnos.md` y GitHub Flow.
+
+## Calendario de Hitos (Milestones)
+- **Hito 1 (2026-12-10):** Repositorio, Kanban, EDA corto y Baseline `scikit-learn`
+- **Hito 2 (2026-12-12):** Primera red neuronal densa en Keras y control de desbalance/overfitting
+- **Hito 3 (2026-12-14):** Experimentos registrados en MLflow (≥ 5 runs) y regla de selección
+- **Hito 4 (2026-12-16):** API FastAPI (`/health`, `/predict`) o app Streamlit + tests y Docker
+- **Hito 5 (2026-12-18):** README completo, informe de rendimiento en test y demo en vivo
+
+## Columnas del flujo Kanban
+`To Do` → `In Progress` (PR draft / activo) → `In Review` (PR lista) → `Done` (merge a `main`).
+"""
 
 LABELS: tuple[tuple[str, str, str], ...] = (
     ("hito-1", "1D76DB", "Hito 1: Repositorio, Kanban, EDA y Baseline"),
@@ -30,31 +46,37 @@ LABELS: tuple[tuple[str, str, str], ...] = (
     ("api", "008672", "API FastAPI o aplicación Streamlit"),
     ("docs", "BFDADC", "Documentación, README, informe y demo"),
     ("tarea-tecnica", "C2E0C6", "Tarea técnica de desarrollo"),
+    ("daily-standup", "5319E7", "Registro diario de Daily Stand-up"),
 )
 
-MILESTONES: tuple[tuple[str, str], ...] = (
+MILESTONES: tuple[tuple[str, str, str], ...] = (
     (
         "Hito 1: Repositorio, Kanban, EDA y Baseline",
         "Configuración del repositorio, tablero Kanban, EDA corto y baseline con scikit-learn.",
+        "2026-12-10T23:59:59Z",
     ),
     (
         "Hito 2: Red Neuronal Keras y Comparativa",
         "Primera red neuronal densa con Keras, tratamiento del desbalance, "
         "control de overfitting y comparativa con el baseline.",
+        "2026-12-12T23:59:59Z",
     ),
     (
         "Hito 3: Experimentos en MLflow",
         "Registro de al menos 5 experimentos en MLflow con parámetros, "
         "métricas consistentes y empaquetado del modelo.",
+        "2026-12-14T23:59:59Z",
     ),
     (
         "Hito 4: API FastAPI o App Streamlit",
         "Exposición del modelo en API FastAPI o app Streamlit, "
         "tests unitarios y despliegue avanzado.",
+        "2026-12-16T23:59:59Z",
     ),
     (
         "Hito 5: README, Informe y Demo",
         "Informe de rendimiento completo, README final, tablero actualizado y ensayo de demo.",
+        "2026-12-18T23:59:59Z",
     ),
 )
 
@@ -75,7 +97,9 @@ class BacklogIssue:
     labels: tuple[str, ...]
     hito: str
     nivel: str
+    due_date: str
     initial_status: str
+    user_story: str
     body: str
 
 
@@ -86,16 +110,22 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-1", "nivel-esencial", "infra", "docs", "tarea-tecnica"),
         hito="Hito 1",
         nivel="🟢 Esencial",
+        due_date="2026-12-10",
         initial_status="In Progress",
+        user_story=(
+            "Como desarrollador MLOps, quiero una estructura de repositorio limpia, flujo "
+            "GitHub Flow protegido, CI/CD y tablero Kanban automatizado, para trabajar con "
+            "trazabilidad desde el día 1."
+        ),
         body=(
             "### Objetivo\n"
             "Preparar la estructura base del proyecto (`data/`, `notebooks/`, `src/`, `api/`, "
             "`modelos/`, `tests/`), `requirements.txt`, `.env.example`, `.gitignore` y flujo "
             "de ramas con tablero Kanban actualizado.\n\n"
             "### Criterios de aceptación\n"
-            "- [ ] Estructura de carpetas creada según `docs/briefing_ictus_alumnos.md`\n"
-            "- [ ] Datos sensibles y CSV pesados excluidos en `.gitignore`\n"
-            "- [ ] Tablero Kanban operativo con columnas To Do, In Progress, In Review, Done"
+            "- [x] Estructura de carpetas creada según `docs/briefing_ictus_alumnos.md`\n"
+            "- [x] Datos sensibles y CSV pesados excluidos en `.gitignore`\n"
+            "- [x] Tablero Kanban operativo con columnas To Do, In Progress, In Review, Done"
         ),
     ),
     BacklogIssue(
@@ -104,7 +134,13 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-1", "nivel-esencial", "ml-experiment", "docs"),
         hito="Hito 1",
         nivel="🟢 Esencial",
+        due_date="2026-12-10",
         initial_status="To Do",
+        user_story=(
+            "Como científico de datos, quiero explorar la distribución del target (~5 % ictus), "
+            "los valores nulos y las variables más correlacionadas, para diseñar un preprocesado "
+            "sin sesgos ni fugas."
+        ),
         body=(
             "### Objetivo\n"
             "Realizar el análisis exploratorio en `notebooks/01_eda_y_modelos.ipynb` sobre el "
@@ -123,7 +159,13 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-1", "nivel-esencial", "ml-experiment", "tarea-tecnica"),
         hito="Hito 1",
         nivel="🟢 Esencial",
+        due_date="2026-12-10",
         initial_status="To Do",
+        user_story=(
+            "Como ingeniero de ML, quiero encapsular la limpieza, imputación, codificación y "
+            "escalado en `src/preprocesado.py`, para reutilizar exactamente el mismo pipeline "
+            "en entrenamiento, MLflow y la API."
+        ),
         body=(
             "### Objetivo\n"
             "Implementar `src/preprocesado.py` con una función limpia que reciba un DataFrame y "
@@ -140,7 +182,13 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-1", "nivel-esencial", "ml-experiment"),
         hito="Hito 1",
         nivel="🟢 Esencial",
+        due_date="2026-12-10",
         initial_status="To Do",
+        user_story=(
+            "Como equipo de Data Science, quiero entrenar un modelo baseline interpretable con "
+            "scikit-learn en validación, para tener una referencia objetiva antes de construir "
+            "redes neuronales."
+        ),
         body=(
             "### Objetivo\n"
             "Entrenar un baseline con scikit-learn (por ejemplo, Regresión Logística) y "
@@ -157,7 +205,13 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-1", "nivel-medio", "ml-experiment"),
         hito="Hito 1",
         nivel="🟡 Medio",
+        due_date="2026-12-10",
         initial_status="To Do",
+        user_story=(
+            "Como científico de datos, quiero evaluar el baseline con validación cruzada "
+            "estratificada, para medir la estabilidad de Recall y AUC-ROC ante particiones "
+            "distintas."
+        ),
         body=(
             "### Objetivo\n"
             "Aplicar validación cruzada estratificada (StratifiedKFold) al baseline de "
@@ -172,7 +226,13 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-2", "nivel-esencial", "ml-experiment"),
         hito="Hito 2",
         nivel="🟢 Esencial",
+        due_date="2026-12-12",
         initial_status="To Do",
+        user_story=(
+            "Como ingeniero de Deep Learning, quiero entrenar una red neuronal densa en Keras "
+            "y compararla en tabla frente al baseline, para comprobar si mejora la detección de "
+            "casos positivos de ictus."
+        ),
         body=(
             "### Objetivo\n"
             "Implementar una red neuronal densa con Keras y compararla frente al baseline de "
@@ -189,7 +249,13 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-2", "nivel-esencial", "ml-experiment"),
         hito="Hito 2",
         nivel="🟢 Esencial",
+        due_date="2026-12-12",
         initial_status="To Do",
+        user_story=(
+            "Como médico evaluador del prototipo, quiero que el modelo detecte los casos reales "
+            "de ictus (~5 % del dataset) sin hundir la precisión, para que el triaje previo a "
+            "la consulta sea clínicamente útil."
+        ),
         body=(
             "### Objetivo\n"
             "Aplicar y justificar la estrategia frente al desbalance (~5 % ictus): "
@@ -201,15 +267,18 @@ ISSUES: tuple[BacklogIssue, ...] = (
         ),
     ),
     BacklogIssue(
-        title=(
-            "[Hito 2][🟢 Esencial] Control de overfitting y verificación de brecha "
-            "train-test <= 5 pts"
-        ),
+        title="[Hito 2][🟢 Esencial] Control de overfitting y verificación de brecha train-test <= 5 pts",  # noqa: E501
         milestone=MILESTONES[1][0],
         labels=("hito-2", "nivel-esencial", "ml-experiment"),
         hito="Hito 2",
         nivel="🟢 Esencial",
+        due_date="2026-12-12",
         initial_status="To Do",
+        user_story=(
+            "Como ingeniero de ML, quiero regularizar la red neuronal y vigilar la diferencia "
+            "entre train y validación/test, para garantizar que el modelo generaliza sin "
+            "memorizar pacientes."
+        ),
         body=(
             "### Objetivo\n"
             "Controlar el overfitting usando curvas de pérdida en validación, "
@@ -227,7 +296,13 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-2", "nivel-medio", "ml-experiment"),
         hito="Hito 2",
         nivel="🟡 Medio",
+        due_date="2026-12-12",
         initial_status="To Do",
+        user_story=(
+            "Como ingeniero de ML, quiero automatizar la búsqueda de arquitectura, tasa de "
+            "aprendizaje, dropout y umbral en validación, para optimizar el compromiso "
+            "Recall/F1/AUC-ROC de forma sistemática."
+        ),
         body=(
             "### Objetivo\n"
             "Ejecutar una búsqueda sistemática de hiperparámetros (capas, neuronas, "
@@ -243,7 +318,13 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-3", "nivel-esencial", "ml-experiment"),
         hito="Hito 3",
         nivel="🟢 Esencial",
+        due_date="2026-12-14",
         initial_status="To Do",
+        user_story=(
+            "Como responsable de MLOps, quiero registrar al menos 5 ejecuciones reproducibles en "
+            "MLflow con sus métricas homogéneas y paquete completo, para auditar y comparar "
+            "cada iteración del modelo."
+        ),
         body=(
             "### Objetivo\n"
             "Implementar `src/train.py` para entrenar, evaluar y registrar al menos 5 "
@@ -256,14 +337,18 @@ ISSUES: tuple[BacklogIssue, ...] = (
         ),
     ),
     BacklogIssue(
-        title=(
-            "[Hito 3][🟢 Esencial] Regla de selección del modelo final y evaluación única en test"
-        ),
+        title="[Hito 3][🟢 Esencial] Regla de selección del modelo final y evaluación única en test",  # noqa: E501
         milestone=MILESTONES[2][0],
         labels=("hito-3", "nivel-esencial", "ml-experiment", "docs"),
         hito="Hito 3",
         nivel="🟢 Esencial",
+        due_date="2026-12-14",
         initial_status="To Do",
+        user_story=(
+            "Como revisor técnico del proyecto, quiero una regla explícita de selección sobre "
+            "validación y una única evaluación final en test, para evitar sesgo optimista "
+            "(data snooping)."
+        ),
         body=(
             "### Objetivo\n"
             "Definir explícitamente en el README la regla de selección del modelo final "
@@ -280,7 +365,13 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-3", "nivel-medio", "ml-experiment"),
         hito="Hito 3",
         nivel="🟡 Medio",
+        due_date="2026-12-14",
         initial_status="To Do",
+        user_story=(
+            "Como responsable de MLOps, quiero anidar los trials de Optuna/KerasTuner como "
+            "runs hijos en MLflow, para inspeccionar la convergencia de hiperparámetros en "
+            "una sola interfaz."
+        ),
         body=(
             "### Objetivo\n"
             "Registrar en MLflow los runs hijos o pruebas de la búsqueda de hiperparámetros "
@@ -298,7 +389,13 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-4", "nivel-esencial", "api"),
         hito="Hito 4",
         nivel="🟢 Esencial",
+        due_date="2026-12-16",
         initial_status="To Do",
+        user_story=(
+            "Como personal clínico del Hospital F5, quiero introducir los datos de un paciente "
+            "en una API o app local y recibir la clasificación inmediata, para utilizar el "
+            "modelo antes de la consulta médica."
+        ),
         body=(
             "### Objetivo\n"
             "Exponer el modelo seleccionado en `api/app.py` mediante FastAPI (`/health` y "
@@ -315,7 +412,12 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-4", "nivel-medio", "api", "infra"),
         hito="Hito 4",
         nivel="🟡 Medio",
+        due_date="2026-12-16",
         initial_status="To Do",
+        user_story=(
+            "Como desarrollador, quiero tests automatizados en `pytest` para el preprocesado y "
+            "los endpoints de la API, para impedir regresiones al fusionar Pull Requests."
+        ),
         body=(
             "### Objetivo\n"
             "Implementar suite de tests en `tests/` con `pytest` cubriendo las "
@@ -331,7 +433,12 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-4", "nivel-avanzado", "infra", "api"),
         hito="Hito 4",
         nivel="🟠 Avanzado",
+        due_date="2026-12-16",
         initial_status="To Do",
+        user_story=(
+            "Como ingeniero DevOps, quiero empaquetar la API FastAPI en un contenedor Docker "
+            "validado por CD, para garantizar despliegues reproducibles en cualquier entorno."
+        ),
         body=(
             "### Objetivo\n"
             "Crear `Dockerfile` (y opcionalmente `docker-compose.yml`) para empaquetar y "
@@ -346,7 +453,12 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-4", "nivel-avanzado", "api", "infra"),
         hito="Hito 4",
         nivel="🟠 Avanzado",
+        due_date="2026-12-16",
         initial_status="To Do",
+        user_story=(
+            "Como responsable de auditoría clínica, quiero almacenar cada entrada y predicción "
+            "en base de datos, para monitorizar el uso del servicio y detectar deriva futura."
+        ),
         body=(
             "### Objetivo\n"
             "Almacenar en una base de datos (SQLite/PostgreSQL) los datos de entrada "
@@ -361,7 +473,13 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-4", "nivel-avanzado", "infra", "api"),
         hito="Hito 4",
         nivel="🟠 Avanzado",
+        due_date="2026-12-16",
         initial_status="To Do",
+        user_story=(
+            "Como usuario de la demo, quiero acceder a la API desplegada en un servidor "
+            "público como Render tras cada merge a `main`, para probar el prototipo desde "
+            "cualquier navegador."
+        ),
         body=(
             "### Objetivo\n"
             "Desplegar la API dockerizada en un servidor público (por ejemplo, Render) y "
@@ -371,14 +489,18 @@ ISSUES: tuple[BacklogIssue, ...] = (
         ),
     ),
     BacklogIssue(
-        title=(
-            "[Hito 5][🟢 Esencial] Informe de rendimiento completo en test y análisis de variables"
-        ),
+        title="[Hito 5][🟢 Esencial] Informe de rendimiento completo en test y análisis de variables",  # noqa: E501
         milestone=MILESTONES[4][0],
         labels=("hito-5", "nivel-esencial", "docs"),
         hito="Hito 5",
         nivel="🟢 Esencial",
+        due_date="2026-12-18",
         initial_status="To Do",
+        user_story=(
+            "Como dirección médica del Hospital F5, quiero un informe con métricas en test, "
+            "matriz de confusión, variables influyentes y limitaciones clínicas, para decidir "
+            "si el prototipo es apto."
+        ),
         body=(
             "### Objetivo\n"
             "Redactar el informe de rendimiento con Recall, Precisión, F1 y AUC-ROC en "
@@ -394,7 +516,13 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-5", "nivel-esencial", "docs"),
         hito="Hito 5",
         nivel="🟢 Esencial",
+        due_date="2026-12-18",
         initial_status="To Do",
+        user_story=(
+            "Como evaluador externo, quiero un `README.md` claro y reproducible junto con el "
+            "tablero Kanban al día antes del 18 de diciembre de 2026, para replicar todo el "
+            "proyecto sin fricción."
+        ),
         body=(
             "### Objetivo\n"
             "Completar `README.md` con descripción del problema, arquitectura, "
@@ -411,7 +539,13 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-5", "nivel-esencial", "docs"),
         hito="Hito 5",
         nivel="🟢 Esencial",
+        due_date="2026-12-18",
         initial_status="To Do",
+        user_story=(
+            "Como ponente del proyecto, quiero ensayar la presentación técnica y la demo de "
+            "extremo a extremo antes del 18 de diciembre de 2026, para defender las decisiones "
+            "de modelado y MLOps con seguridad."
+        ),
         body=(
             "### Objetivo\n"
             "Preparar la presentación técnica y ensayar la demo en vivo "
@@ -422,6 +556,18 @@ ISSUES: tuple[BacklogIssue, ...] = (
         ),
     ),
 )
+
+
+def format_issue_body(spec: BacklogIssue) -> str:
+    """Construye el cuerpo estándar con Historia de Usuario, fecha límite y criterios."""
+    return (
+        f"### Historia de Usuario\n{spec.user_story}\n\n"
+        f"### Fecha límite del Hito\n"
+        f"- **Hito:** {spec.milestone}\n"
+        f"- **Vencimiento del hito:** `{spec.due_date}` · "
+        f"**Meta final del proyecto:** `{PROJECT_DEADLINE}`\n\n"
+        f"{spec.body}"
+    )
 
 
 def run_gh(
@@ -508,7 +654,7 @@ def link_project_to_repo(project_number: int, owner: str) -> None:
 
 
 def ensure_fields(project_number: int, owner: str) -> dict[str, dict]:
-    """Configura el campo Status (4 columnas) y crea los campos Hito y Nivel."""
+    """Configura Status (4 columnas) y crea los campos Hito, Nivel y Fecha límite."""
     fields_data = run_gh_json(
         ["project", "field-list", str(project_number), "--owner", owner, "--format", "json"]
     )
@@ -563,6 +709,22 @@ def ensure_fields(project_number: int, owner: str) -> dict[str, dict]:
             )
             print(f"[OK] Campo creado: {field_name}")
 
+    if "Fecha límite" not in fields:
+        run_gh(
+            [
+                "project",
+                "field-create",
+                str(project_number),
+                "--owner",
+                owner,
+                "--name",
+                "Fecha límite",
+                "--data-type",
+                "DATE",
+            ]
+        )
+        print("[OK] Campo creado: Fecha límite (DATE)")
+
     refreshed = run_gh_json(
         ["project", "field-list", str(project_number), "--owner", owner, "--format", "json"]
     )
@@ -571,7 +733,7 @@ def ensure_fields(project_number: int, owner: str) -> dict[str, dict]:
 
 
 def ensure_labels_and_milestones() -> None:
-    """Crea de forma idempotente las 13 etiquetas y los 5 milestones."""
+    """Crea o actualiza las etiquetas y los 5 milestones con sus fechas límite."""
     for name, color, description in LABELS:
         run_gh(
             [
@@ -591,9 +753,9 @@ def ensure_labels_and_milestones() -> None:
 
     existing_ms = run_gh_json(["api", f"repos/{REPO}/milestones?state=all"])
     assert isinstance(existing_ms, list)
-    existing_titles = {ms["title"] for ms in existing_ms}
-    for title, description in MILESTONES:
-        if title not in existing_titles:
+    ms_by_title = {ms["title"]: ms for ms in existing_ms}
+    for title, description, due_on in MILESTONES:
+        if title not in ms_by_title:
             run_gh(
                 [
                     "api",
@@ -604,9 +766,27 @@ def ensure_labels_and_milestones() -> None:
                     f"title={title}",
                     "-f",
                     f"description={description}",
+                    "-f",
+                    f"due_on={due_on}",
                 ]
             )
-            print(f"[OK] Milestone creado: {title}")
+            print(f"[OK] Milestone creado ({due_on[:10]}): {title}")
+        else:
+            existing = ms_by_title[title]
+            if existing.get("due_on") != due_on or existing.get("description") != description:
+                run_gh(
+                    [
+                        "api",
+                        f"repos/{REPO}/milestones/{existing['number']}",
+                        "--method",
+                        "PATCH",
+                        "-f",
+                        f"description={description}",
+                        "-f",
+                        f"due_on={due_on}",
+                    ]
+                )
+                print(f"[OK] Milestone #{existing['number']} actualizado ({due_on[:10]}): {title}")
 
 
 def option_id(field: dict, target_name: str) -> str:
@@ -640,11 +820,31 @@ def set_single_select(
     )
 
 
+def set_date_field(item_id: str, project_id: str, field: dict, date_str: str) -> None:
+    """Asigna un valor DATE (YYYY-MM-DD) a un ítem del Project V2."""
+    run_gh(
+        [
+            "project",
+            "item-edit",
+            "--id",
+            item_id,
+            "--project-id",
+            project_id,
+            "--field-id",
+            field["id"],
+            "--date",
+            date_str,
+        ]
+    )
+
+
 def ensure_backlog_items(
     project_number: int,
     owner: str,
     project_id: str,
     fields: dict[str, dict],
+    *,
+    sync_stories: bool = False,
 ) -> dict[str, int]:
     """Crea las 20 issues del backlog, las añade al Project y configura sus campos."""
     existing_issues = run_gh_json(
@@ -658,7 +858,7 @@ def ensure_backlog_items(
             "--limit",
             "500",
             "--json",
-            "number,title,url",
+            "number,title,url,body",
         ]
     )
     assert isinstance(existing_issues, list)
@@ -686,9 +886,23 @@ def ensure_backlog_items(
 
     issue_numbers: dict[str, int] = {}
     for spec in ISSUES:
+        formatted_body = format_issue_body(spec)
         if spec.title in by_title:
             issue_url = by_title[spec.title]["url"]
             issue_num = int(by_title[spec.title]["number"])
+            if sync_stories and by_title[spec.title].get("body", "").strip() != formatted_body:
+                run_gh(
+                    [
+                        "issue",
+                        "edit",
+                        str(issue_num),
+                        "--repo",
+                        REPO,
+                        "--body",
+                        formatted_body,
+                    ]
+                )
+                print(f"[OK] Issue #{issue_num} actualizada con Historia de Usuario y fecha.")
         else:
             issue_url = run_gh(
                 [
@@ -703,7 +917,7 @@ def ensure_backlog_items(
                     "--label",
                     ",".join(spec.labels),
                     "--body",
-                    spec.body,
+                    formatted_body,
                 ]
             ).stdout.strip()
             issue_num = int(issue_url.rstrip("/").split("/")[-1])
@@ -738,6 +952,8 @@ def ensure_backlog_items(
             set_single_select(item_id, project_id, fields["Hito"], spec.hito)
         if not item_entry.get("nivel"):
             set_single_select(item_id, project_id, fields["Nivel"], spec.nivel)
+        if sync_stories or not item_entry.get("fecha límite"):
+            set_date_field(item_id, project_id, fields["Fecha límite"], spec.due_date)
 
     return issue_numbers
 
@@ -765,7 +981,7 @@ def move_issue_status(issue_number: int, target_status: str) -> None:
     print(f"[OK] Issue #{issue_number} movida a '{target_status}'.")
 
 
-def bootstrap() -> int:
+def bootstrap(*, sync_stories: bool = False) -> int:
     """Ejecuta el bootstrap completo del Project V2 y el backlog."""
     owner, project_number, project_id, project_url = find_or_create_project()
     print(f"[OK] Project V2 activo: #{project_number} ({owner}) -> {project_url}")
@@ -779,6 +995,8 @@ def bootstrap() -> int:
             owner,
             "--description",
             PROJECT_DESCRIPTION,
+            "--readme",
+            PROJECT_README,
         ]
     )
     link_project_to_repo(project_number, owner)
@@ -787,7 +1005,13 @@ def bootstrap() -> int:
     print(f"[OK] Variable de repositorio PROJECT_URL configurada: {project_url}")
 
     ensure_labels_and_milestones()
-    issue_numbers = ensure_backlog_items(project_number, owner, project_id, fields)
+    issue_numbers = ensure_backlog_items(
+        project_number,
+        owner,
+        project_id,
+        fields,
+        sync_stories=sync_stories,
+    )
 
     first_title = ISSUES[0].title
     first_num = issue_numbers[first_title]
@@ -799,6 +1023,7 @@ def bootstrap() -> int:
                 "project_url": project_url,
                 "first_issue_number": first_num,
                 "total_issues": len(issue_numbers),
+                "deadline": PROJECT_DEADLINE,
             },
             ensure_ascii=False,
         )
@@ -815,11 +1040,16 @@ def main() -> int:
         metavar=("ISSUE_NUMBER", "STATUS"),
         help="Mueve una issue existente a la columna Status indicada y termina.",
     )
+    parser.add_argument(
+        "--sync-stories",
+        action="store_true",
+        help="Sincroniza Historias de Usuario y Fecha límite en issues y Project V2 existentes.",
+    )
     args = parser.parse_args()
     if args.move_issue:
         move_issue_status(int(args.move_issue[0]), args.move_issue[1])
         return 0
-    return bootstrap()
+    return bootstrap(sync_stories=args.sync_stories)
 
 
 if __name__ == "__main__":

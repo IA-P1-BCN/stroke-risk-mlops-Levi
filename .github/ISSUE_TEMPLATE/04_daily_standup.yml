@@ -1,0 +1,56 @@
+name: Daily Stand-up
+description: Registrar una actualización diaria de progreso, foco del día y bloqueos (Meta 2026-12-18).
+title: "[Stand-up] YYYY-MM-DD — Resumen diario"
+labels: ["daily-standup", "docs"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Rutina diaria ágil del proyecto **Riesgo de Ictus (Meta final: 2026-12-18)**.
+        Las issues con etiqueta `daily-standup` quedan fuera del tablero Kanban para no ensuciar el backlog técnico.
+
+  - type: input
+    id: fecha
+    attributes:
+      label: Fecha
+      description: Fecha del stand-up en formato YYYY-MM-DD.
+      placeholder: "2026-12-09"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: hito_activo
+    attributes:
+      label: Hito activo
+      options:
+        - "Hito 1 (Meta: 2026-12-10)"
+        - "Hito 2 (Meta: 2026-12-12)"
+        - "Hito 3 (Meta: 2026-12-14)"
+        - "Hito 4 (Meta: 2026-12-16)"
+        - "Hito 5 (Meta: 2026-12-18)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: ayer
+    attributes:
+      label: 1. Qué completé ayer
+      placeholder: "- PR #... mergeada\n- Issue #... cerrada"
+    validations:
+      required: true
+
+  - type: textarea
+    id: hoy
+    attributes:
+      label: 2. Foco de hoy
+      placeholder: "- Rama feat/...\n- Avanzar en..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: bloqueos
+    attributes:
+      label: 3. Bloqueos / Riesgos respecto a la fecha límite (2026-12-18)
+      value: "Sin bloqueos."
+    validations:
+      required: true

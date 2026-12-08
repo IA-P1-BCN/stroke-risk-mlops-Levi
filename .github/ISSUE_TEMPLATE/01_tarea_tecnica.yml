@@ -49,6 +49,15 @@ body:
       required: true
 
   - type: textarea
+    id: historia_usuario
+    attributes:
+      label: Historia de Usuario
+      description: Redacta el valor para el usuario o equipo en formato ágil (Como / Quiero / Para).
+      placeholder: "Como <rol>, quiero <funcionalidad>, para <beneficio>."
+    validations:
+      required: true
+
+  - type: textarea
     id: descripcion
     attributes:
       label: Descripción técnica

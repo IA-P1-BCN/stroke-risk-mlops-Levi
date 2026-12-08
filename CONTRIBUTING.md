@@ -51,9 +51,17 @@ gh pr merge --squash --delete-branch
 
 ---
 
-## Configuración recomendada en GitHub (Settings → Branches)
+## Configuración vigente en GitHub (rama `main` protegida)
 
-Para reforzar GitHub Flow en `main` incluso trabajando solo:
-- Activar **Require a pull request before merging** (sin exigir aprobaciones de terceros si trabajas solo: *Required approvals = 0*).
-- Activar **Require status checks to pass before merging** seleccionando `Lint, formato, estructura y tests` (`.github/workflows/ci.yml`).
-- Activar **Automatically delete head branches** en *Settings → General* para mantener el repositorio limpio tras cada merge.
+La rama `main` cuenta con protección activa compatible con desarrollo individual bajo GitHub Flow:
+- **Pull Request obligatoria** (`enforce_admins: true`, `required_approving_review_count: 0`, `required_conversation_resolution: true`).
+- **CI obligatorio antes del merge** (`Lint, formato, estructura y tests` de `.github/workflows/ci.yml` con rama actualizada `strict: true`).
+- **Historial lineal y limpieza automática:** solo **Squash** o **Rebase** merge, con **`delete_branch_on_merge: true`** para borrar automáticamente la rama tras cada merge.
+
+---
+
+## Rutina Ágil y Fecha Límite (`2026-12-18`)
+
+- **Daily Stand-ups:** El workflow `.github/workflows/daily-standup.yml` genera cada día a las `08:00 UTC` (`09:00 CET`) un resumen de avance y cuenta atrás hacia el **18 de diciembre de 2026** (también disponible mediante la plantilla `04_daily_standup.yml` y en `obsidian-vault/04_Daily_Standups/`).
+- **Historias de usuario y hitos:** Toda issue técnica debe incluir historia de usuario (`Como / Quiero / Para`) y quedar asociada a uno de los 5 Milestones (`2026-12-10` → `2026-12-18`).
+- **Trazabilidad en Pull Requests:** Incluye siempre `Closes #<N>` en la descripción de la PR para vincularla con la Issue, disparar el comentario automático de trazabilidad ágil (`pr-agile-sync`) y mover la tarjeta a `Done` al fusionar.

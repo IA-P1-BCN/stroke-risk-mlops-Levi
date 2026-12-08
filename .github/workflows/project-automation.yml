@@ -4,7 +4,7 @@ on:
   issues:
     types: [opened, reopened, closed]
   pull_request:
-    types: [opened, ready_for_review, converted_to_draft, closed]
+    types: [opened, reopened, edited, ready_for_review, converted_to_draft, closed]
 
 permissions:
   contents: read
@@ -20,18 +20,23 @@ permissions:
 
 jobs:
   auto-label-issue:
-    if: github.event_name == 'issues' && (github.event.action == 'opened' || github.event.action == 'reopened')
+    if: >-
+      github.event_name == 'issues' &&
+      (github.event.action == 'opened' || github.event.action == 'reopened') &&
+      !contains(github.event.issue.labels.*.name, 'daily-standup')
     runs-on: ubuntu-latest
     steps:
-      - name: Asignar etiquetas automáticas desde Issue Form
+      - name: Asignar etiquetas y Milestone automáticos desde Issue Form
         uses: actions/github-script@v7
         with:
           script: |
-            const body = context.payload.issue.body || '';
+            const { owner, repo } = context.repo;
+            const issue = context.payload.issue;
+            const body = issue.body || '';
             const labelsToAdd = [];
 
-            const hitoMatch = body.match(/hito-[1-5]/i);
-            if (hitoMatch) labelsToAdd.push(hitoMatch[0].toLowerCase());
+            const hitoMatch = body.match(/hito-([1-5])/i);
+            if (hitoMatch) labelsToAdd.push(`hito-${hitoMatch[1]}`);
 
             const nivelMatch = body.match(/nivel-(esencial|medio|avanzado)/i);
             if (nivelMatch) labelsToAdd.push(nivelMatch[0].toLowerCase());
@@ -44,7 +49,10 @@ jobs:
               }
             }
 
-            if (body.includes('Preprocesado (src/preprocesado.py)') || body.includes('Entrenamiento / MLflow')) {
+            if (
+              body.includes('Preprocesado (src/preprocesado.py)') ||
+              body.includes('Entrenamiento / MLflow')
+            ) {
               labelsToAdd.push('ml-experiment');
             } else if (body.includes('API / App (api/app.py')) {
               labelsToAdd.push('api');
@@ -55,14 +63,135 @@ jobs:
             const uniqueLabels = [...new Set(labelsToAdd)];
             if (uniqueLabels.length > 0) {
               await github.rest.issues.addLabels({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: context.issue.number,
+                owner,
+                repo,
+                issue_number: issue.number,
                 labels: uniqueLabels,
               });
             }
 
+            if (!issue.milestone && hitoMatch) {
+              const hitoPrefix = `Hito ${hitoMatch[1]}:`;
+              const milestones = await github.paginate(github.rest.issues.listMilestones, {
+                owner,
+                repo,
+                state: 'all',
+              });
+              const targetMs = milestones.find((m) => m.title.startsWith(hitoPrefix));
+              if (targetMs) {
+                await github.rest.issues.update({
+                  owner,
+                  repo,
+                  issue_number: issue.number,
+                  milestone: targetMs.number,
+                });
+                core.info(`Milestone #${targetMs.number} asignado a Issue #${issue.number}.`);
+              }
+            }
+
+  pr-agile-sync:
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar convención de rama y sincronizar trazabilidad en PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const branch = pr.head.ref;
+            const branchPattern = /^(feat|exp|fix|docs|ci)\/[a-z0-9._-]+$/;
+            const branchValid = branchPattern.test(branch);
+
+            if (!branchValid) {
+              core.warning(
+                `La rama '${branch}' no sigue la convención GitHub Flow (<tipo>/<resumen> con feat|exp|fix|docs|ci).`
+              );
+            }
+
+            const body = pr.body || '';
+            const linkedNumbers = [
+              ...new Set(
+                [...body.matchAll(/(?:Closes|Fixes|Resolves)\s+#(\d+)/gi)].map((m) =>
+                  parseInt(m[1], 10)
+                )
+              ),
+            ];
+
+            const deadline = new Date('2026-12-18T23:59:59Z');
+            const daysLeft = Math.max(
+              0,
+              Math.ceil((deadline - new Date()) / (1000 * 60 * 60 * 24))
+            );
+
+            const linkedLines = [];
+            for (const num of linkedNumbers) {
+              try {
+                const { data: issue } = await github.rest.issues.get({
+                  owner,
+                  repo,
+                  issue_number: num,
+                });
+                const msTitle = issue.milestone ? issue.milestone.title : 'Sin milestone';
+                const msDue =
+                  issue.milestone && issue.milestone.due_on
+                    ? issue.milestone.due_on.slice(0, 10)
+                    : 'Sin fecha';
+                linkedLines.push(
+                  `- #${issue.number} **${issue.title}** · Milestone: *${msTitle}* (vence \`${msDue}\`)`
+                );
+              } catch (err) {
+                linkedLines.push(`- #${num} (no se pudo consultar la issue: ${err.message})`);
+              }
+            }
+
+            if (linkedLines.length === 0) {
+              core.warning(
+                'Esta PR no referencia ninguna issue con `Closes #N`. Añade `Closes #N` para sincronizar el Kanban automáticamente al hacer merge.'
+              );
+            }
+
+            const marker = '<!-- agile-pr-sync -->';
+            const statusText = pr.draft ? 'In Progress (Draft)' : 'In Review';
+            const commentBody = [
+              marker,
+              '### Trazabilidad Ágil (GitHub Flow)',
+              `- **Rama:** \`${branch}\` (${branchValid ? 'convención válida' : 'revisar convención `feat|exp|fix|docs|ci/...`'})`,
+              `- **Estado en Kanban:** \`${statusText}\``,
+              `- **Meta global del proyecto:** \`2026-12-18\` (**${daysLeft} días restantes**)`,
+              '',
+              '**Issues vinculadas:**',
+              linkedLines.length > 0
+                ? linkedLines.join('\n')
+                : '- ⚠️ Ninguna (`Closes #N` recomendado para cerrar la tarjeta automáticamente al hacer merge).',
+            ].join('\n');
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number: pr.number,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body: commentBody,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: pr.number,
+                body: commentBody,
+              });
+            }
+
   sync-project-board:
+    if: >-
+      !(github.event_name == 'issues' &&
+      contains(github.event.issue.labels.*.name, 'daily-standup'))
     runs-on: ubuntu-latest
     steps:
       - name: Verificar configuración de PROJECT_URL y PROJECTS_TOKEN
@@ -110,7 +239,12 @@ jobs:
                 status = pr.merged ? 'Done' : 'To Do';
               } else if (action === 'converted_to_draft' || pr.draft) {
                 status = 'In Progress';
-              } else if (action === 'opened' || action === 'ready_for_review') {
+              } else if (
+                action === 'opened' ||
+                action === 'reopened' ||
+                action === 'edited' ||
+                action === 'ready_for_review'
+              ) {
                 status = 'In Review';
               }
             }

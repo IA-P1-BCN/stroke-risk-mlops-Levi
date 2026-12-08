@@ -1,0 +1,172 @@
+name: Daily Stand-up
+
+on:
+  schedule:
+    - cron: "0 8 * * *" # 09:00 CET / 08:00 UTC todos los días
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: daily-standup-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  daily-standup:
+    name: Generar resumen diario y registro Stand-up
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publicar resumen de Daily Stand-up
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const now = new Date();
+            const today = now.toISOString().slice(0, 10);
+            const deadline = new Date('2026-12-18T23:59:59Z');
+            const msPerDay = 1000 * 60 * 60 * 24;
+            const daysLeft = Math.max(0, Math.ceil((deadline - now) / msPerDay));
+
+            const milestones = await github.paginate(github.rest.issues.listMilestones, {
+              owner,
+              repo,
+              state: 'all',
+              sort: 'due_on',
+              direction: 'asc',
+            });
+
+            const allIssues = await github.paginate(github.rest.issues.listForRepo, {
+              owner,
+              repo,
+              state: 'all',
+              per_page: 100,
+            });
+
+            const taskIssues = allIssues.filter(
+              (item) =>
+                !item.pull_request &&
+                !item.labels.some((l) => l.name === 'daily-standup')
+            );
+            const openTasks = taskIssues.filter((i) => i.state === 'open');
+            const closedTasks = taskIssues.filter((i) => i.state === 'closed');
+
+            const prs = await github.paginate(github.rest.pulls.list, {
+              owner,
+              repo,
+              state: 'all',
+              sort: 'updated',
+              direction: 'desc',
+              per_page: 30,
+            });
+
+            const since24h = new Date(now.getTime() - msPerDay);
+            const openPrs = prs.filter((pr) => pr.state === 'open');
+            const merged24h = prs.filter(
+              (pr) => pr.merged_at && new Date(pr.merged_at) >= since24h
+            );
+
+            const milestoneRows = milestones
+              .map((ms) => {
+                const total = ms.open_issues + ms.closed_issues;
+                const pct = total > 0 ? Math.round((ms.closed_issues / total) * 100) : 0;
+                const due = ms.due_on ? ms.due_on.slice(0, 10) : 'Sin fecha';
+                return `| ${ms.title} | ${due} | ${ms.closed_issues}/${total} (${pct}%) |`;
+              })
+              .join('\n');
+
+            const recentMergedList =
+              merged24h.length > 0
+                ? merged24h.map((pr) => `- PR #${pr.number}: ${pr.title}`).join('\n')
+                : '- Sin PRs fusionadas en las últimas 24h.';
+
+            const openPrList =
+              openPrs.length > 0
+                ? openPrs
+                    .map((pr) => `- PR #${pr.number} (\`${pr.head.ref}\`): ${pr.title}`)
+                    .join('\n')
+                : '- Sin PRs abiertas actualmente.';
+
+            const standupTitle =
+              '[Daily Stand-up] Registro Diario — Proyecto Ictus (Meta: 2026-12-18)';
+
+            let standupIssue = allIssues.find(
+              (item) => !item.pull_request && item.title === standupTitle
+            );
+
+            if (!standupIssue) {
+              const created = await github.rest.issues.create({
+                owner,
+                repo,
+                title: standupTitle,
+                labels: ['daily-standup', 'docs'],
+                body: [
+                  '### Registro Diario de Daily Stand-ups',
+                  '',
+                  'Este hilo centraliza los reportes diarios automáticos del proyecto.',
+                  '- **Meta final:** `2026-12-18`',
+                  '- **Tablero Kanban:** Revisa `vars.PROJECT_URL` en la pestaña **Projects** del repositorio.',
+                ].join('\n'),
+              });
+              standupIssue = created.data;
+            }
+
+            const marker = `<!-- daily-standup:${today} -->`;
+            const commentBody = [
+              marker,
+              `## Daily Stand-up — ${today}`,
+              '',
+              `- **Cuenta atrás a la meta (2026-12-18):** **${daysLeft} días restantes**`,
+              `- **Progreso global del backlog:** ${closedTasks.length} completadas / ${openTasks.length} pendientes`,
+              '',
+              '### Avance por Hito (Milestones)',
+              '| Hito | Fecha límite | Progreso |',
+              '|---|---|---|',
+              milestoneRows || '| Sin milestones | - | - |',
+              '',
+              '### Actividad reciente (últimas 24h)',
+              '**PRs fusionadas:**',
+              recentMergedList,
+              '',
+              '**PRs abiertas:**',
+              openPrList,
+              '',
+              '### Plantilla diaria (completar)',
+              '- **1. Qué completé ayer:** ',
+              '- **2. Foco de hoy:** ',
+              '- **3. Bloqueos / Riesgos:** Ninguno',
+            ].join('\n');
+
+            const existingComments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number: standupIssue.number,
+            });
+            const todayComment = existingComments.find(
+              (c) => c.body && c.body.includes(marker)
+            );
+
+            if (todayComment) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: todayComment.id,
+                body: commentBody,
+              });
+              core.info(`Comentario Daily Stand-up actualizado para ${today} en #${standupIssue.number}.`);
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: standupIssue.number,
+                body: commentBody,
+              });
+              core.info(`Comentario Daily Stand-up creado para ${today} en #${standupIssue.number}.`);
+            }
+
+            core.summary
+              .addHeading(`Daily Stand-up — ${today}`)
+              .addRaw(`Issue de seguimiento: #${standupIssue.number} · Días restantes al 2026-12-18: ${daysLeft}`)
+              .write();
