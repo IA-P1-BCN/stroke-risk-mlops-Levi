@@ -26,6 +26,7 @@ REQUIRED_WORKFLOWS = (
     "ci.yml",
     "cd.yml",
     "project-automation.yml",
+    "daily-standup.yml",
 )
 
 

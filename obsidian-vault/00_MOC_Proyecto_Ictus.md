@@ -9,6 +9,7 @@ tags: [moc, ictus, mlops, indice]
 
 > [!NOTE]
 > **Fuente de verdad del proyecto:** [Briefing oficial para alumnos](../docs/briefing_ictus_alumnos.md).  
+> **Fecha límite global:** **18 de diciembre de 2026 (`2026-12-18`)**.  
 > **Regla de entrega:** El **🟢 Nivel esencial es obligatorio** y tiene prioridad absoluta; los niveles **🟡 Medio** y **🟠 Avanzado** solo suman una vez completado el esencial.
 
 ---
@@ -16,6 +17,7 @@ tags: [moc, ictus, mlops, indice]
 ## 🗺️ Navegación rápida de la bóveda
 
 - 📋 **Tablero de trabajo:** [[03_Kanban_Obsidian|Tablero Kanban (Hitos 1–5 y Niveles 🟢/🟡/🟠)]] · [GitHub Project V2 (#76)](https://github.com/orgs/IA-P1-BCN/projects/76)
+- ☀️ **Daily Stand-ups:** [[04_Daily_Standups/2026-12-08_Daily_Standup|Registro diario (2026-12-08)]] · [[99_Templates/Tpl_Daily_Standup|Plantilla Daily Stand-up]]
 - 🧪 **Bitácora de experimentos:** [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|Plantilla de Experimento MLflow]]
 - 🏛️ **Registros de Decisión (ADR):**
   - [[01_ADR/_Plantilla_ADR|Plantilla ADR]]
@@ -32,7 +34,15 @@ tags: [moc, ictus, mlops, indice]
 
 ---
 
-## 🏁 Los 5 Hitos del Proyecto
+## 🏁 Los 5 Hitos del Proyecto (Meta final: 2026-12-18)
+
+| Hito | Fecha límite | Foco principal |
+|---|---|---|
+| **Hito 1** | `2026-12-10` | Repositorio, Kanban, EDA corto y Baseline `scikit-learn` |
+| **Hito 2** | `2026-12-12` | Red neuronal densa Keras, desbalance y control overfitting |
+| **Hito 3** | `2026-12-14` | Experimentos en MLflow (≥ 5 runs) y regla de selección |
+| **Hito 4** | `2026-12-16` | API FastAPI (`/health`, `/predict`) o Streamlit + tests/Docker |
+| **Hito 5** | `2026-12-18` | `README.md`, informe de rendimiento en test y demo en vivo |
 
 ### Hito 1 — Repositorio, Kanban, EDA corto y Baseline scikit-learn
 - **🟢 Esencial:** EDA corto (target ~5%, nulos, variables relacionadas), baseline con scikit-learn (p. ej. Regresión Logística) y métricas homogéneas.
