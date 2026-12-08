@@ -1,0 +1,47 @@
+---
+
+kanban-plugin: basic
+
+---
+
+## Por Hacer
+
+- [ ] **Hito 1 · 🟢 Esencial:** EDA corto (distribución del target ~5%, nulos y variables más relacionadas con el ictus) #hito-1 #esencial
+- [ ] **Hito 1 · 🟢 Esencial:** Implementar `src/preprocesado.py` reutilizable (sin data leakage) #hito-1 #esencial
+- [ ] **Hito 1 · 🟢 Esencial:** Entrenar baseline con scikit-learn (p. ej. Regresión Logística) con métricas homogéneas ([[01_ADR/ADR-002_Eleccion_Metricas_Recall_AUC|ADR-002]]) #hito-1 #esencial
+- [ ] **Hito 2 · 🟢 Esencial:** Construir primera red neuronal densa con Keras y compararla en tabla contra el baseline #hito-2 #esencial
+- [ ] **Hito 2 · 🟢 Esencial:** Aplicar y justificar tratamiento del desbalance (`class_weight`, sobremuestreo en train o ajuste de umbral en validación) ([[01_ADR/ADR-001_Estrategia_Desbalance_5_Porciento|ADR-001]]) #hito-2 #esencial
+- [ ] **Hito 2 · 🟢 Esencial:** Controlar overfitting en validación (curvas de pérdida, EarlyStopping, Dropout) y vigilar brecha >5 puntos #hito-2 #esencial
+- [ ] **Hito 3 · 🟢 Esencial:** Registrar >= 5 experimentos en MLflow con parámetros, métricas homogéneas y paquete completo (modelo, preprocesado, config) ([[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003]]) #hito-3 #esencial
+- [ ] **Hito 3 · 🟢 Esencial:** Documentar en bitácora MLflow los runs candidatos usando [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|la plantilla]] #hito-3 #esencial
+- [ ] **Hito 4 · 🟢 Esencial:** Implementar API FastAPI (`/health`, `/predict`) o app Streamlit en local consumiendo el paquete de `modelos/` #hito-4 #esencial
+- [ ] **Hito 5 · 🟢 Esencial:** Evaluar test UNA sola vez y redactar informe de rendimiento (Recall, Precision, F1, AUC-ROC, matriz de confusión, importancia de variables y [[01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo|limitación clínica]]) #hito-5 #esencial
+- [ ] **Hito 5 · 🟢 Esencial:** Completar `README.md` con regla de selección MLflow y ensayar demo en vivo #hito-5 #esencial
+- [ ] **Hito 3 · 🟡 Medio:** Ajuste de hiperparámetros (Optuna, KerasTuner o búsqueda propia registrada en MLflow) #hito-3 #medio
+- [ ] **Hito 1 · 🟡 Medio:** Validación cruzada para el baseline de scikit-learn #hito-1 #medio
+- [ ] **Hito 4 · 🟡 Medio:** Tests unitarios con `pytest` para preprocesado y endpoint `/predict` #hito-4 #medio
+- [ ] **Hito 4 · 🟠 Avanzado:** Dockerizar la API FastAPI #hito-4 #avanzado
+- [ ] **Hito 4 · 🟠 Avanzado:** Guardar en base de datos los datos introducidos y las predicciones #hito-4 #avanzado
+- [ ] **Hito 5 · 🟠 Avanzado:** Desplegar el servicio en un servidor público (p. ej. Render) #hito-5 #avanzado
+
+
+## En Progreso
+
+
+
+## En Revisión
+
+
+
+## Hecho
+
+- [ ] **Hito 1 · 🟢 Esencial:** Inicializar bóveda Obsidian (MOC, ADRs, Bitácora MLflow, Kanban y Plantillas) en `obsidian-vault/` #hito-1 #esencial
+
+
+
+
+%% kanban:settings
+```
+{"kanban-plugin":"basic","list-collapse":[false,false,false,false]}
+```
+%%

@@ -1,0 +1,73 @@
+---
+tipo: moc
+titulo: "MOC — Proyecto Ictus (Hospital F5)"
+fecha: 2026-12-08
+tags: [moc, ictus, mlops, indice]
+---
+
+# 🧠 Proyecto Data Science: Riesgo de Ictus con Redes Neuronales y MLOps
+
+> [!NOTE]
+> **Fuente de verdad del proyecto:** [Briefing oficial para alumnos](../docs/briefing_ictus_alumnos.md).  
+> **Regla de entrega:** El **🟢 Nivel esencial es obligatorio** y tiene prioridad absoluta; los niveles **🟡 Medio** y **🟠 Avanzado** solo suman una vez completado el esencial.
+
+---
+
+## 🗺️ Navegación rápida de la bóveda
+
+- 📋 **Tablero de trabajo:** [[03_Kanban_Obsidian|Tablero Kanban (Hitos 1–5 y Niveles 🟢/🟡/🟠)]]
+- 🧪 **Bitácora de experimentos:** [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|Plantilla de Experimento MLflow]]
+- 🏛️ **Registros de Decisión (ADR):**
+  - [[01_ADR/_Plantilla_ADR|Plantilla ADR]]
+  - [[01_ADR/ADR-001_Estrategia_Desbalance_5_Porciento|ADR-001: Estrategia frente al desbalance (~5% positivos)]]
+  - [[01_ADR/ADR-002_Eleccion_Metricas_Recall_AUC|ADR-002: Elección de métricas (Recall positivo, F1 y AUC-ROC)]]
+  - [[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003: Regla objetiva de selección del modelo final en MLflow]]
+  - [[01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo|ADR-004: Limitación clínica (clasificación retrospectiva vs. riesgo futuro)]]
+  - [[01_ADR/ADR-005_Flujo_Trabajo_GitHub_Flow|ADR-005: Adopción de GitHub Flow para desarrollo individual]]
+- 📋 **Flujo de trabajo Git:** [CONTRIBUTING.md (GitHub Flow)](../CONTRIBUTING.md) · [Plantilla de PR](../.github/pull_request_template.md)
+- 🧩 **Plantillas operativas:**
+  - [[99_Templates/Tpl_Nota_Tecnica|Plantilla de Nota Técnica]]
+  - [[99_Templates/Tpl_Reunion_Equipo|Plantilla de Reunión de Equipo]]
+  - [[99_Templates/Tpl_Post_Mortem|Plantilla de Post-Mortem]]
+
+---
+
+## 🏁 Los 5 Hitos del Proyecto
+
+### Hito 1 — Repositorio, Kanban, EDA corto y Baseline scikit-learn
+- **🟢 Esencial:** EDA corto (target ~5%, nulos, variables relacionadas), baseline con scikit-learn (p. ej. Regresión Logística) y métricas homogéneas.
+- **🟡 Medio:** Validación cruzada para el baseline.
+- **Referencias:** [[03_Kanban_Obsidian|Tareas del Hito 1 en Kanban]] · [[01_ADR/ADR-002_Eleccion_Metricas_Recall_AUC|ADR-002]] · [[01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo|ADR-004]]
+
+### Hito 2 — Primera red neuronal con Keras y comparación con Baseline
+- **🟢 Esencial:** Red neuronal densa en Keras comparada en tabla con el baseline; tratamiento del desbalance (`class_weight`, sobremuestreo o umbral en validación) y control de overfitting (curvas de pérdida, `EarlyStopping`, `Dropout`). Brecha `train - test` > 5 puntos activa alerta explicada.
+- **Referencias:** [[03_Kanban_Obsidian|Tareas del Hito 2 en Kanban]] · [[01_ADR/ADR-001_Estrategia_Desbalance_5_Porciento|ADR-001]] · [[01_ADR/ADR-002_Eleccion_Metricas_Recall_AUC|ADR-002]]
+
+### Hito 3 — Experimentos registrados en MLflow (≥ 5 runs)
+- **🟢 Esencial:** Al menos 5 experimentos registrados con parámetros, métricas homogéneas y paquete completo (modelo, preprocesado y configuración).
+- **🟡 Medio:** Ajuste de hiperparámetros (Optuna, KerasTuner o búsqueda propia registrada en MLflow).
+- **Referencias:** [[03_Kanban_Obsidian|Tareas del Hito 3 en Kanban]] · [[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003]] · [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|Plantilla Experimento MLflow]]
+
+### Hito 4 — Modelo utilizable en local (FastAPI o Streamlit)
+- **🟢 Esencial:** API con FastAPI (`/health`, `/predict`) o app Streamlit en local que recibe datos del paciente y devuelve la clasificación.
+- **🟡 Medio:** Tests unitarios con `pytest` (preprocesado y endpoint).
+- **🟠 Avanzado:** API dockerizada y persistencia en base de datos de entradas y predicciones.
+- **Referencias:** [[03_Kanban_Obsidian|Tareas del Hito 4 en Kanban]] · [[01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo|ADR-004]]
+
+### Hito 5 — README, Informe de rendimiento y Demo ensayada
+- **🟢 Esencial:** Evaluación única en test (Recall, Precision, F1, AUC-ROC, matriz de confusión, importancia de variables, brecha train-test), regla de selección MLflow en README y presentación con demo en vivo.
+- **🟠 Avanzado:** Despliegue en servidor público (p. ej. Render).
+- **Referencias:** [[03_Kanban_Obsidian|Tareas del Hito 5 en Kanban]] · [[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003]] · [[01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo|ADR-004]]
+
+---
+
+## 💻 Arquitectura del Código (enlaces relativos)
+
+| Carpeta / Archivo | Propósito según briefing | Enlace |
+|---|---|---|
+| `src/` | Preprocesado reutilizable (`preprocesado.py`) y entrenamiento + MLflow (`train.py`) | [../src/](../src/) |
+| `api/` | Servicio FastAPI (`/health`, `/predict`) o app Streamlit | [../api/](../api/) |
+| `notebooks/` | Exploración y prototipado inicial (`01_eda_y_modelos.ipynb`) | [../notebooks/](../notebooks/) |
+| `modelos/` | Paquete guardado del modelo final, preprocesado y configuración | [../modelos/](../modelos/) |
+| `tests/` | Tests de humo y tests unitarios (`pytest`) | [../tests/](../tests/) |
+| `docs/briefing_ictus_alumnos.md` | Documento de requisitos, hitos, niveles y rúbrica | [../docs/briefing_ictus_alumnos.md](../docs/briefing_ictus_alumnos.md) |

@@ -1,0 +1,43 @@
+name: CD
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  docker-build:
+    name: Construir y validar imagen Docker
+    if: hashFiles('Dockerfile') != ''
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Construir imagen Docker de la API
+        run: docker build -t stroke-risk-api:${{ github.sha }} .
+
+      - name: Validar imagen Docker
+        run: docker image inspect stroke-risk-api:${{ github.sha }} > /dev/null
+
+  deploy-render:
+    name: Desplegar en Render
+    needs: docker-build
+    if: always() && (needs.docker-build.result == 'success' || needs.docker-build.result == 'skipped')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Disparar deploy hook de Render (si existe el secreto)
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK" ]; then
+            curl -fsSL -X POST "$RENDER_DEPLOY_HOOK"
+            echo "Deploy hook de Render disparado correctamente."
+          else
+            echo "RENDER_DEPLOY_HOOK no configurado; despliegue omitido."
+          fi

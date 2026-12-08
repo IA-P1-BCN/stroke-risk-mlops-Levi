@@ -1,0 +1,66 @@
+name: Reporte de Bug
+description: Reportar un fallo en preprocesado, entrenamiento/MLflow, API/Streamlit o CI/CD.
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área afectada
+      description: ¿Dónde ocurre el problema?
+      options:
+        - "Preprocesado (src/preprocesado.py)"
+        - "Entrenamiento / MLflow (src/train.py, notebooks/)"
+        - "API / App (api/app.py, FastAPI / Streamlit)"
+        - "CI/CD / Docker / Infraestructura"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: hito
+    attributes:
+      label: Hito relacionado
+      options:
+        - "hito-1: Repositorio, Kanban, EDA y Baseline"
+        - "hito-2: Red Neuronal Keras y Comparativa"
+        - "hito-3: Experimentos en MLflow"
+        - "hito-4: API FastAPI o App Streamlit"
+        - "hito-5: README, Informe y Demo"
+    validations:
+      required: false
+
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: Descripción del bug
+      description: Explica de forma clara qué está fallando.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduccion
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1. Ejecutar `...`
+        2. Enviar payload `...`
+        3. Observar error `...`
+    validations:
+      required: true
+
+  - type: textarea
+    id: esperado_vs_actual
+    attributes:
+      label: Comportamiento esperado vs. actual
+      description: Qué debería ocurrir y qué ocurre realmente.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Traceback
+      description: Pega aquí la traza de error o salida relevante (sin credenciales ni datos sensibles).
+      render: shell
+    validations:
+      required: false

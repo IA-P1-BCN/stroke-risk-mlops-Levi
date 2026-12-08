@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Briefing del Proyecto (Hitos y Niveles)
+    url: https://github.com/IA-P1-BCN/stroke-risk-mlops-Levi/blob/main/docs/briefing_ictus_alumnos.md
+    about: Consulta los 5 hitos, los 3 niveles (Esencial, Medio, Avanzado) y los criterios de evaluación antes de abrir una issue.
+  - name: Tablero Kanban (GitHub Projects)
+    url: https://github.com/IA-P1-BCN/stroke-risk-mlops-Levi/projects
+    about: Revisa el estado del backlog y las tareas en curso en el tablero del proyecto.

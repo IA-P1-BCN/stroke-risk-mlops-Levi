@@ -1,0 +1,70 @@
+name: Tarea Técnica
+description: Crear una tarea técnica alineada con los 5 hitos y 3 niveles del briefing (Esencial, Medio, Avanzado).
+title: "[TAREA] "
+labels: ["tarea-tecnica"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Usa esta plantilla para tareas de desarrollo, infraestructura, API o documentación del proyecto de predicción de riesgo de ictus.
+        Recuerda: **el nivel 🟢 Esencial es la entrega obligatoria**; 🟡 Medio y 🟠 Avanzado suman una vez completado el esencial.
+
+  - type: dropdown
+    id: hito
+    attributes:
+      label: Hito del proyecto
+      description: Selecciona el hito al que pertenece esta tarea.
+      options:
+        - "hito-1: Repositorio, Kanban, EDA y Baseline"
+        - "hito-2: Red Neuronal Keras y Comparativa"
+        - "hito-3: Experimentos en MLflow"
+        - "hito-4: API FastAPI o App Streamlit"
+        - "hito-5: README, Informe y Demo"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: nivel
+    attributes:
+      label: Nivel de entrega
+      description: Prioridad según los niveles del briefing.
+      options:
+        - "nivel-esencial: 🟢 Esencial (obligatorio)"
+        - "nivel-medio: 🟡 Medio"
+        - "nivel-avanzado: 🟠 Avanzado"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Área / Tipo
+      description: Área principal de la tarea.
+      options:
+        - "ml-experiment"
+        - "api"
+        - "infra"
+        - "docs"
+    validations:
+      required: true
+
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: Descripción técnica
+      description: Explica qué se debe implementar y qué archivos o módulos están implicados (ej. `src/preprocesado.py`, `api/app.py`, `README.md`).
+      placeholder: "Implementar..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: criterios_aceptacion
+    attributes:
+      label: Criterios de aceptación
+      description: Lista verificable de condiciones para considerar la tarea terminada.
+      value: |
+        - [ ] Código documentado y siguiendo la estructura del proyecto
+        - [ ] Probado en local sin errores
+        - [ ] Pull Request revisada y vinculada a esta issue
+    validations:
+      required: true

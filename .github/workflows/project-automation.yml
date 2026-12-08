@@ -1,0 +1,191 @@
+name: Project Board Automation
+
+on:
+  issues:
+    types: [opened, reopened, closed]
+  pull_request:
+    types: [opened, ready_for_review, converted_to_draft, closed]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  repository-projects: write
+
+# Configuración requerida en el repositorio / organización:
+# 1. Variable de repositorio `vars.PROJECT_URL`:
+#    Placeholder de ejemplo: https://github.com/orgs/IA-P1-BCN/projects/1
+#    (o https://github.com/users/<GITHUB_OWNER>/projects/<PROJECT_NUMBER>)
+# 2. Secreto `secrets.PROJECTS_TOKEN` (PAT classic/fine-grained con permiso `project` y `repo`)
+#    para proyectos de organización o usuario. Si no existe, se usa `secrets.GITHUB_TOKEN`.
+
+jobs:
+  auto-label-issue:
+    if: github.event_name == 'issues' && (github.event.action == 'opened' || github.event.action == 'reopened')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Asignar etiquetas automáticas desde Issue Form
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.issue.body || '';
+            const labelsToAdd = [];
+
+            const hitoMatch = body.match(/hito-[1-5]/i);
+            if (hitoMatch) labelsToAdd.push(hitoMatch[0].toLowerCase());
+
+            const nivelMatch = body.match(/nivel-(esencial|medio|avanzado)/i);
+            if (nivelMatch) labelsToAdd.push(nivelMatch[0].toLowerCase());
+
+            const tipoMatch = body.match(/###\s+Área \/ Tipo\s+[\r\n]+([^\r\n]+)/i);
+            if (tipoMatch) {
+              const tipo = tipoMatch[1].trim().toLowerCase();
+              if (['ml-experiment', 'api', 'infra', 'docs'].includes(tipo)) {
+                labelsToAdd.push(tipo);
+              }
+            }
+
+            if (body.includes('Preprocesado (src/preprocesado.py)') || body.includes('Entrenamiento / MLflow')) {
+              labelsToAdd.push('ml-experiment');
+            } else if (body.includes('API / App (api/app.py')) {
+              labelsToAdd.push('api');
+            } else if (body.includes('CI/CD / Docker / Infraestructura')) {
+              labelsToAdd.push('infra');
+            }
+
+            const uniqueLabels = [...new Set(labelsToAdd)];
+            if (uniqueLabels.length > 0) {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels: uniqueLabels,
+              });
+            }
+
+  sync-project-board:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar configuración de PROJECT_URL
+        if: ${{ vars.PROJECT_URL == '' }}
+        run: |
+          echo "::notice::vars.PROJECT_URL no está configurada. Define vars.PROJECT_URL (ej. https://github.com/orgs/GITHUB_OWNER/projects/PROJECT_NUMBER) para activar la sincronización con GitHub Projects V2."
+
+      - name: Añadir Issue o PR a GitHub Projects V2
+        id: add-to-project
+        if: ${{ vars.PROJECT_URL != '' }}
+        uses: actions/add-to-project@v1.0.2
+        with:
+          # Placeholder documentado: https://github.com/orgs/GITHUB_OWNER/projects/PROJECT_NUMBER
+          project-url: ${{ vars.PROJECT_URL }}
+          github-token: ${{ secrets.PROJECTS_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Determinar estado objetivo en el tablero
+        id: target-status
+        if: ${{ vars.PROJECT_URL != '' }}
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const event = context.eventName;
+            const action = context.payload.action;
+            let status = 'To Do';
+
+            if (event === 'issues') {
+              if (action === 'closed') {
+                status = 'Done';
+              } else {
+                status = 'To Do';
+              }
+            } else if (event === 'pull_request') {
+              const pr = context.payload.pull_request;
+              if (action === 'closed') {
+                status = pr.merged ? 'Done' : 'To Do';
+              } else if (action === 'converted_to_draft' || pr.draft) {
+                status = 'In Progress';
+              } else if (action === 'opened' || action === 'ready_for_review') {
+                status = 'In Review';
+              }
+            }
+
+            core.setOutput('status', status);
+            core.info(`Estado objetivo calculado: ${status}`);
+
+      - name: Actualizar columna Status en GitHub Projects V2
+        if: ${{ vars.PROJECT_URL != '' && steps.add-to-project.outputs.itemId != '' }}
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.PROJECTS_TOKEN || secrets.GITHUB_TOKEN }}
+          script: |
+            const projectUrl = '${{ vars.PROJECT_URL }}';
+            const itemId = '${{ steps.add-to-project.outputs.itemId }}';
+            const targetStatus = '${{ steps.target-status.outputs.status }}';
+
+            const urlMatch = projectUrl.match(/github\.com\/(orgs|users)\/([^/]+)\/projects\/(\d+)/);
+            if (!urlMatch) {
+              core.setFailed(`PROJECT_URL inválida: ${projectUrl}`);
+              return;
+            }
+
+            const [, scope, owner, numberStr] = urlMatch;
+            const projectNumber = parseInt(numberStr, 10);
+            const ownerField = scope === 'orgs' ? 'organization' : 'user';
+
+            const projectQuery = `
+              query($owner: String!, $number: Int!) {
+                ${ownerField}(login: $owner) {
+                  projectV2(number: $number) {
+                    id
+                    field(name: "Status") {
+                      ... on ProjectV2SingleSelectField {
+                        id
+                        options {
+                          id
+                          name
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            `;
+
+            const projectRes = await github.graphql(projectQuery, { owner, number: projectNumber });
+            const project = projectRes[ownerField]?.projectV2;
+            if (!project || !project.field) {
+              core.warning('No se encontró el proyecto V2 o el campo Status.');
+              return;
+            }
+
+            const option = project.field.options.find(
+              (o) => o.name.toLowerCase() === targetStatus.toLowerCase()
+            );
+            if (!option) {
+              core.warning(`No existe la opción "${targetStatus}" en el campo Status del tablero.`);
+              return;
+            }
+
+            const updateMutation = `
+              mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $optionId: String!) {
+                updateProjectV2ItemFieldValue(
+                  input: {
+                    projectId: $projectId
+                    itemId: $itemId
+                    fieldId: $fieldId
+                    value: { singleSelectOptionId: $optionId }
+                  }
+                ) {
+                  projectV2Item {
+                    id
+                  }
+                }
+              }
+            `;
+
+            await github.graphql(updateMutation, {
+              projectId: project.id,
+              itemId,
+              fieldId: project.field.id,
+              optionId: option.id,
+            });
+
+            core.info(`Item ${itemId} movido a "${targetStatus}".`);

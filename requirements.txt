@@ -1,0 +1,12 @@
+pandas
+numpy
+scikit-learn
+tensorflow
+mlflow
+fastapi
+uvicorn[standard]
+pydantic
+pytest
+ruff
+httpx
+optuna

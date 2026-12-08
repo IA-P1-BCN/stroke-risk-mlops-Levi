@@ -1,0 +1,94 @@
+name: Experimento ML / MLflow
+description: Documentar y registrar un experimento de modelado (baseline, red neuronal Keras, desbalance o ajuste de hiperparámetros) en MLflow.
+title: "[EXP] "
+labels: ["ml-experiment"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Plantilla para registrar experimentos en **MLflow**.
+        Recuerda las reglas del briefing:
+        - El dataset tiene ~5 % de positivos: prioriza **Recall** de la clase positiva sin hundir la precisión, junto con **F1** y **AUC-ROC**.
+        - El modelo y el umbral se eligen con **validación**; el conjunto de **test se mira una sola vez**.
+        - Si la brecha train-test supera **5 puntos**, es una señal de alarma que hay que explicar.
+
+  - type: dropdown
+    id: hito
+    attributes:
+      label: Hito del proyecto
+      options:
+        - "hito-1: Repositorio, Kanban, EDA y Baseline"
+        - "hito-2: Red Neuronal Keras y Comparativa"
+        - "hito-3: Experimentos en MLflow"
+      default: 2
+    validations:
+      required: true
+
+  - type: dropdown
+    id: nivel
+    attributes:
+      label: Nivel de entrega
+      options:
+        - "nivel-esencial: 🟢 Esencial (obligatorio)"
+        - "nivel-medio: 🟡 Medio"
+        - "nivel-avanzado: 🟠 Avanzado"
+    validations:
+      required: true
+
+  - type: textarea
+    id: hipotesis
+    attributes:
+      label: Hipótesis del experimento
+      description: ¿Qué cambio introduces respecto al baseline o experimento anterior y qué mejora esperas?
+      placeholder: "Ej.: Al aplicar class_weight='balanced' y Dropout(0.3) en la red densa, esperamos subir el Recall de la clase positiva manteniendo el overfitting controlado."
+    validations:
+      required: true
+
+  - type: textarea
+    id: parametros
+    attributes:
+      label: Parámetros y configuración
+      description: Arquitectura, hiperparámetros, regularización (Dropout, EarlyStopping, L2) y tratamiento de desbalance (`class_weight`, sobremuestreo, umbral).
+      placeholder: |
+        - Modelo: Red densa Keras (64 -> 32 -> 1)
+        - Desbalance: class_weight={0: 1, 1: 19}
+        - Regularización: Dropout=0.3, EarlyStopping(patience=10)
+        - Umbral de decisión: 0.45 (en validación)
+    validations:
+      required: true
+
+  - type: textarea
+    id: metricas
+    attributes:
+      label: Métricas (Validación / Train)
+      description: Registra siempre las mismas métricas para poder comparar experimentos en MLflow.
+      value: |
+        | Métrica | Train | Validación | Diferencia (Train - Val) |
+        | --- | --- | --- | --- |
+        | Recall (clase 1) | | | |
+        | Precisión (clase 1) | | | |
+        | F1-score | | | |
+        | AUC-ROC | | | |
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: control_brecha
+    attributes:
+      label: Control de brecha Train-Test (> 5 puntos) y buenas prácticas
+      options:
+        - label: La diferencia entre train y validación/test es <= 5 puntos (o se adjunta explicación técnica si supera 5 puntos).
+          required: true
+        - label: El modelo y el umbral se han seleccionado usando validación (sin ajustar mirando test).
+          required: true
+        - label: Parámetros, métricas y artefacto del modelo (modelo + preprocesado + config) registrados en MLflow.
+          required: true
+
+  - type: input
+    id: mlflow_run
+    attributes:
+      label: MLflow Run ID / Experimento
+      description: Identificador o enlace del run en MLflow (puede completarse al finalizar el entrenamiento).
+      placeholder: "run_id: ..."
+    validations:
+      required: false
