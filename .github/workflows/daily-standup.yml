@@ -89,11 +89,13 @@ jobs:
                     .join('\n')
                 : '- Sin PRs abiertas actualmente.';
 
-            const standupTitle =
-              '[Daily Stand-up] Registro Diario — Proyecto Ictus (Meta: 2026-12-18)';
+            const standupTitle = `[Daily][${today}] Seguimiento Diario — Proyecto Ictus`;
 
             let standupIssue = allIssues.find(
-              (item) => !item.pull_request && item.title === standupTitle
+              (item) =>
+                !item.pull_request &&
+                item.labels.some((l) => l.name === 'daily-standup') &&
+                item.title.includes(`[${today}]`)
             );
 
             if (!standupIssue) {
@@ -103,11 +105,11 @@ jobs:
                 title: standupTitle,
                 labels: ['daily-standup', 'docs'],
                 body: [
-                  '### Registro Diario de Daily Stand-ups',
+                  `### Seguimiento Diario — ${today}`,
                   '',
-                  'Este hilo centraliza los reportes diarios automáticos del proyecto.',
+                  'Tarjeta diaria creada automáticamente por `daily-standup.yml`.',
                   '- **Meta final:** `2026-12-18`',
-                  '- **Tablero Kanban:** Revisa `vars.PROJECT_URL` en la pestaña **Projects** del repositorio.',
+                  '- **Tablero:** Consulta las vistas *Daily Stand-ups* en GitHub Project #76.',
                 ].join('\n'),
               });
               standupIssue = created.data;
