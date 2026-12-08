@@ -10,6 +10,7 @@ mlartifacts/
 .env
 .venv/
 venv/
+mlops/
 
 # Cachés y artefactos de Python
 __pycache__/

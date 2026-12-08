@@ -189,9 +189,6 @@ jobs:
             }
 
   sync-project-board:
-    if: >-
-      !(github.event_name == 'issues' &&
-      contains(github.event.issue.labels.*.name, 'daily-standup'))
     runs-on: ubuntu-latest
     steps:
       - name: Verificar configuración de PROJECT_URL y PROJECTS_TOKEN

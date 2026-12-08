@@ -89,6 +89,61 @@ STATUS_OPTIONS: list[dict[str, str]] = [
 
 
 @dataclass(frozen=True)
+class ProjectViewSpec:
+    """Define una vista de GitHub Projects V2 (Tabla o Tablero)."""
+
+    name: str
+    layout: str
+    filter_expr: str
+    visible_fields: tuple[str, ...]
+
+
+PROJECT_VIEWS: tuple[ProjectViewSpec, ...] = (
+    ProjectViewSpec(
+        name="Backlog (Lista)",
+        layout="TABLE_LAYOUT",
+        filter_expr="-label:daily-standup",
+        visible_fields=(
+            "Title",
+            "Status",
+            "Hito",
+            "Nivel",
+            "Fecha límite",
+            "Milestone",
+            "Linked pull requests",
+            "Labels",
+        ),
+    ),
+    ProjectViewSpec(
+        name="Kanban (Tablero)",
+        layout="BOARD_LAYOUT",
+        filter_expr="-label:daily-standup",
+        visible_fields=(
+            "Status",
+            "Hito",
+            "Nivel",
+            "Fecha límite",
+            "Milestone",
+            "Linked pull requests",
+            "Labels",
+        ),
+    ),
+    ProjectViewSpec(
+        name="Daily Stand-ups (Lista)",
+        layout="TABLE_LAYOUT",
+        filter_expr="label:daily-standup",
+        visible_fields=("Title", "Status", "Labels", "Updated"),
+    ),
+    ProjectViewSpec(
+        name="Daily Stand-ups (Tablero)",
+        layout="BOARD_LAYOUT",
+        filter_expr="label:daily-standup",
+        visible_fields=("Status", "Labels", "Updated"),
+    ),
+)
+
+
+@dataclass(frozen=True)
 class BacklogIssue:
     """Representa una issue inicial del backlog alineada al briefing."""
 
@@ -981,6 +1036,198 @@ def move_issue_status(issue_number: int, target_status: str) -> None:
     print(f"[OK] Issue #{issue_number} movida a '{target_status}'.")
 
 
+def fetch_project_views(project_number: int, owner: str) -> list[dict]:
+    """Obtiene las vistas actuales de un GitHub Project V2."""
+    scope_field = "organization" if owner == ORG_OWNER else "user"
+    query = f"""
+    query($owner: String!, $number: Int!) {{
+      {scope_field}(login: $owner) {{
+        projectV2(number: $number) {{
+          views(first: 20) {{
+            nodes {{
+              id
+              name
+              layout
+              number
+              filter
+            }}
+          }}
+        }}
+      }}
+    }}
+    """
+    data = graphql(query, {"owner": owner, "number": project_number})
+    return data[scope_field]["projectV2"]["views"]["nodes"]
+
+
+def ensure_views(
+    project_number: int,
+    owner: str,
+    project_id: str,
+    fields: dict[str, dict],
+) -> list[dict]:
+    """Crea o actualiza las 4 vistas (Backlog y Dailys en Lista y Tablero)."""
+    current_views = fetch_project_views(project_number, owner)
+    by_name = {view["name"]: view for view in current_views}
+
+    create_mutation = """
+    mutation(
+      $projectId: ID!
+      $name: String!
+      $layout: ProjectV2ViewLayout!
+      $configuration: ProjectV2ViewConfigurationInput
+    ) {
+      createProjectV2View(
+        input: {
+          projectId: $projectId
+          name: $name
+          layout: $layout
+          configuration: $configuration
+        }
+      ) {
+        projectV2View {
+          id
+          name
+          layout
+          number
+          filter
+        }
+      }
+    }
+    """
+    update_mutation = """
+    mutation(
+      $viewId: ID!
+      $name: String!
+      $layout: ProjectV2ViewLayout!
+      $filter: String
+      $configuration: ProjectV2ViewConfigurationInput
+    ) {
+      updateProjectV2View(
+        input: {
+          viewId: $viewId
+          name: $name
+          layout: $layout
+          filter: $filter
+          configuration: $configuration
+        }
+      ) {
+        projectV2View {
+          id
+          name
+          layout
+          number
+          filter
+        }
+      }
+    }
+    """
+
+    for index, spec in enumerate(PROJECT_VIEWS):
+        visible_ids = [fields[name]["id"] for name in spec.visible_fields if name in fields]
+        config = {"visibleFieldIds": visible_ids}
+        existing = by_name.get(spec.name)
+        if existing is None and index == 0 and "View 1" in by_name:
+            existing = by_name["View 1"]
+
+        if existing is None:
+            created = graphql(
+                create_mutation,
+                {
+                    "projectId": project_id,
+                    "name": spec.name,
+                    "layout": spec.layout,
+                    "configuration": config,
+                },
+            )
+            view_id = created["createProjectV2View"]["projectV2View"]["id"]
+            print(f"[OK] Vista creada: {spec.name} ({spec.layout})")
+        else:
+            view_id = existing["id"]
+
+        graphql(
+            update_mutation,
+            {
+                "viewId": view_id,
+                "name": spec.name,
+                "layout": spec.layout,
+                "filter": spec.filter_expr,
+                "configuration": config,
+            },
+        )
+        print(f"[OK] Vista sincronizada: {spec.name} ({spec.layout}, filter='{spec.filter_expr}')")
+
+    return fetch_project_views(project_number, owner)
+
+
+def ensure_daily_standup_items(
+    project_number: int,
+    owner: str,
+    project_id: str,
+    fields: dict[str, dict],
+) -> None:
+    """Añade al Project V2 las issues abiertas con etiqueta daily-standup."""
+    standup_issues = run_gh_json(
+        [
+            "issue",
+            "list",
+            "--repo",
+            REPO,
+            "--label",
+            "daily-standup",
+            "--state",
+            "open",
+            "--json",
+            "number,url",
+        ]
+    )
+    assert isinstance(standup_issues, list)
+    for issue in standup_issues:
+        added = run_gh_json(
+            [
+                "project",
+                "item-add",
+                str(project_number),
+                "--owner",
+                owner,
+                "--url",
+                issue["url"],
+                "--format",
+                "json",
+            ]
+        )
+        assert isinstance(added, dict)
+        if not added.get("status"):
+            set_single_select(added["id"], project_id, fields["Status"], "In Progress")
+        print(f"[OK] Daily Stand-up #{issue['number']} sincronizada en el proyecto.")
+
+
+def sync_views_only() -> int:
+    """Sincroniza únicamente las 4 vistas y las issues de Daily Stand-up."""
+    owner, project_number, project_id, project_url = find_or_create_project()
+    fields = ensure_fields(project_number, owner)
+    views = ensure_views(project_number, owner, project_id, fields)
+    ensure_daily_standup_items(project_number, owner, project_id, fields)
+    print(
+        json.dumps(
+            {
+                "project_url": project_url,
+                "views": [
+                    {
+                        "number": v["number"],
+                        "name": v["name"],
+                        "layout": v["layout"],
+                        "filter": v["filter"],
+                    }
+                    for v in views
+                ],
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
 def bootstrap(*, sync_stories: bool = False) -> int:
     """Ejecuta el bootstrap completo del Project V2 y el backlog."""
     owner, project_number, project_id, project_url = find_or_create_project()
@@ -1012,6 +1259,8 @@ def bootstrap(*, sync_stories: bool = False) -> int:
         fields,
         sync_stories=sync_stories,
     )
+    ensure_daily_standup_items(project_number, owner, project_id, fields)
+    ensure_views(project_number, owner, project_id, fields)
 
     first_title = ISSUES[0].title
     first_num = issue_numbers[first_title]
@@ -1045,10 +1294,17 @@ def main() -> int:
         action="store_true",
         help="Sincroniza Historias de Usuario y Fecha límite en issues y Project V2 existentes.",
     )
+    parser.add_argument(
+        "--sync-views",
+        action="store_true",
+        help="Crea/actualiza las 4 vistas del Project V2 y añade issues de Daily Stand-up.",
+    )
     args = parser.parse_args()
     if args.move_issue:
         move_issue_status(int(args.move_issue[0]), args.move_issue[1])
         return 0
+    if args.sync_views:
+        return sync_views_only()
     return bootstrap(sync_stories=args.sync_stories)
 
 
