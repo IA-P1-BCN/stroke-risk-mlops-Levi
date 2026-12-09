@@ -17,7 +17,7 @@ tags: [moc, ictus, mlops, indice]
 ## 🗺️ Navegación rápida de la bóveda
 
 - 📋 **Tablero de trabajo:** [[03_Kanban_Obsidian|Tablero Kanban (Hitos 1–5 y Niveles 🟢/🟡/🟠)]] · [GitHub Project V2 (#76)](https://github.com/orgs/IA-P1-BCN/projects/76)
-- ☀️ **Daily Stand-ups:** [[04_Daily_Standups/00_Planificacion_Diaria_2026-12-08_a_2026-12-18|Planificación diaria (11 días hasta 2026-12-18)]] · [[04_Daily_Standups/2026-12-08_Daily_Standup|Registro diario (2026-12-08)]] · [[99_Templates/Tpl_Daily_Standup|Plantilla Daily Stand-up]]
+- ☀️ **Daily Stand-ups:** [[04_Daily_Standups/00_Planificacion_Diaria_2026-12-08_a_2026-12-18|Planificación diaria (11 días hasta 2026-12-18)]] · [[04_Daily_Standups/2026-12-09_Daily_Standup|Registro diario (2026-12-09)]] · [[99_Templates/Tpl_Daily_Standup|Plantilla Daily Stand-up]]
 - 🧪 **Bitácora de experimentos:** [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|Plantilla de Experimento MLflow]]
 - 🏛️ **Registros de Decisión (ADR):**
   - [[01_ADR/_Plantilla_ADR|Plantilla ADR]]
