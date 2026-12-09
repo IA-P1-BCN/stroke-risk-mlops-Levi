@@ -29,3 +29,4 @@ tags: [daily-standup, roadmap, agile, ictus]
 
 ## Registros diarios
 - [[04_Daily_Standups/2026-12-08_Daily_Standup|Día 01/11 — 2026-12-08]]
+- [[04_Daily_Standups/2026-12-09_Daily_Standup|Día 02/11 — 2026-12-09]]
