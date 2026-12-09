@@ -18,9 +18,10 @@ jobs:
   daily-standup:
     name: Generar resumen diario y registro Stand-up
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Publicar resumen de Daily Stand-up
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const { owner, repo } = context.repo;

@@ -21,7 +21,7 @@ tags: [daily-standup, roadmap, rutinas, agile, ictus]
    - Mover la tarjeta activa del día a `In Progress` en [[03_Kanban_Obsidian|Obsidian]] y en GitHub Project `#76`.
 2. **Rutina de Desarrollo e Integración (GitHub Flow):**
    - Aplicar estrictamente **1 Issue = 1 rama corta** creada desde `main` (`feat/`, `exp/`, `fix/`, `docs/`, `ci/`).
-   - Validar localmente antes de cada push: `ruff check .`, `ruff format --check .` y `pytest -v`.
+   - Validar localmente antes de cada push: `ruff check .`, `ruff format --check .`, `mypy` y `pytest --cov` (cobertura ≥ 85 %), lo mismo que exige `ci.yml`.
    - En experimentos ML, comprobar siempre la brecha `train - val <= 5` puntos ([[01_ADR/ADR-002_Eleccion_Metricas_Recall_AUC|ADR-002]]) antes de abrir la PR y vincularla con `Closes #N`.
 3. **Rutina de Cierre Diario y Control de Alcance (*Gates*):**
    - Fusionar la PR con **Squash merge** una vez CI esté en verde y confirmar el paso a `Done` en Project `#76` y en [[03_Kanban_Obsidian|Kanban Obsidian]].

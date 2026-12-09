@@ -38,4 +38,5 @@ tags: [daily-standup, agile, hito-1]
 - PR `#40` (`fix/auditoria-config-ci-cd`) — fusionada: correcciones de la auditoría (CI/CD, dependencias, seguimiento y README).
 - PR `#41` — fusionada: eliminadas las referencias a la fecha de entrega anterior (la única fecha de entrega vigente es `2026-12-17`).
 - Ramas fusionadas borradas en local y remoto; `main` sincronizado.
+- PR `ci/refinar-calidad-ci-cd`: CI en 4 jobs paralelos (lint/tipos con `mypy`, tests con cobertura ≥ 85 %, seguridad con `bandit` y `pip-audit`, `actionlint` y validación de notebooks y enlaces) y CD con prueba de humo del contenedor, escaneo Trivy y verificación del despliegue en Render.
 - Revisión de coherencia: dependencias de Hitos 2–4 fijadas en `requirements.txt` y momento de la evaluación única en test unificado (Hito 3, `#11`; informe en Hito 5, `#18`) en README, MOC, Kanban y [[01_ADR/ADR-002_Eleccion_Metricas_Recall_AUC|ADR-002]].

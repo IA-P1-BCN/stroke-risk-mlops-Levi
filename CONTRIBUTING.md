@@ -4,7 +4,7 @@ Este repositorio sigue **GitHub Flow** adaptado para desarrollo individual, mant
 
 ## Principios
 
-1. **`main` es sagrado y siempre está en verde:** Todo lo que está en `main` debe pasar `ci.yml` (`ruff check .`, `ruff format --check .`, estructura y `pytest`).
+1. **`main` es sagrado y siempre está en verde:** Todo lo que está en `main` debe pasar `ci.yml`: lint, formato y tipos (`ruff`, `mypy`), tests con cobertura ≥ 85 % (`pytest --cov`), seguridad (`bandit`, `pip-audit`) y estructura/documentación (`actionlint`, notebooks y enlaces).
 2. **Una rama corta por Issue/tarea:** Nunca se trabaja directamente sobre `main`. Cada cambio nace de `main` actualizado y vuelve mediante Pull Request.
 3. **Commits claros y atómicos:** Se recomienda [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `exp:`, `docs:`, `test:`, `ci:`, `chore:`).
 4. **Automatización del Kanban:** Al abrir una PR se mueve el estado a revisión y al hacer merge con `Closes #N` se cierra la Issue y pasa a `Done` en GitHub Projects.
@@ -34,7 +34,9 @@ git checkout -b feat/hito1-eda-baseline
 # 3. Trabajar, validar localmente y hacer commits claros
 ruff check .
 ruff format --check .
-pytest -v
+mypy
+bandit -c pyproject.toml -r src api scripts -ll
+pytest --cov
 git add <archivos>
 git commit -m "feat(hito1): añadir EDA corto y baseline regresión logística"
 
@@ -68,7 +70,7 @@ El proyecto sigue un sprint de **10 días (`2026-12-08` → `2026-12-17`)** regu
    - Revisar el resumen generado por `.github/workflows/daily-standup.yml` y la cuenta atrás hacia el **17 de diciembre de 2026**.
    - Registrar el avance en `obsidian-vault/04_Daily_Standups/` (o mediante la plantilla `04_daily_standup.yml`) y mover la tarjeta activa a `In Progress` en GitHub Project `#76` y `obsidian-vault/03_Kanban_Obsidian.md`.
 2. **Ejecución atómica (GitHub Flow):**
-   - Cada issue se trabaja en una rama corta desde `main` con validaciones locales previas (`ruff check .`, `ruff format --check .`, `pytest -v`), controlando que la brecha `train - val <= 5` puntos en experimentos ML.
+   - Cada issue se trabaja en una rama corta desde `main` con validaciones locales previas (`ruff check .`, `ruff format --check .`, `mypy`, `pytest --cov`), controlando que la brecha `train - val <= 5` puntos en experimentos ML.
 3. **Cierre diario y trazabilidad en Pull Requests:**
    - Incluir siempre `Closes #<N>` en la PR para vincularla al Milestone correspondiente, disparar `pr-agile-sync` y mover la tarjeta a `Done` tras el squash merge en verde.
 

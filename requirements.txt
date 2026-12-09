@@ -12,9 +12,13 @@ joblib==1.6.0
 matplotlib==3.11.2
 seaborn==0.13.2
 
-# Calidad y tests
+# Calidad, tipos, seguridad y tests (mismas versiones en local y en CI)
 pytest==9.2.0
+pytest-cov==7.1.0
 ruff==0.17.6
+mypy==2.4.1
+pandas-stubs==3.1.2.261202
+bandit==1.9.4
 pyyaml==6.0.4
 
 # Modelado, experimentos y API (Hitos 2-4). Validadas junto a numpy/pandas en el entorno
