@@ -17,12 +17,12 @@ pytest==9.2.0
 ruff==0.17.6
 pyyaml==6.0.4
 
-# Pendientes de fijar al instalarlos en su hito (aún no están en el entorno local):
-# fijar con la versión exacta instalada en cuanto se validen junto a numpy/pandas.
-tensorflow
-mlflow
-optuna
-fastapi
-uvicorn[standard]
-pydantic
-httpx
+# Modelado, experimentos y API (Hitos 2-4). Validadas junto a numpy/pandas en el entorno
+# `mlops` (`uv pip check` sin conflictos e imports correctos).
+tensorflow==2.22.0
+mlflow==3.18.1
+optuna==5.1.0
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+httpx==0.29.0

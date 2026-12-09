@@ -13,7 +13,7 @@ Entrega final: **2026-12-17** ([ADR-006](obsidian-vault/01_ADR/ADR-006_Ajuste_Ca
 |---|---|---|---|
 | 1 | 2026-12-10 | Repositorio, Kanban, EDA corto, preprocesado y baseline `scikit-learn` | 🔄 En curso (EDA y `src/preprocesado.py` hechos) |
 | 2 | 2026-12-12 | Red neuronal densa en Keras, desbalance y control de overfitting | ⏳ Pendiente |
-| 3 | 2026-12-13 | ≥ 5 experimentos en MLflow y regla de selección | ⏳ Pendiente |
+| 3 | 2026-12-13 | ≥ 5 experimentos en MLflow, regla de selección y evaluación única en test | ⏳ Pendiente |
 | 4 | 2026-12-15 | API FastAPI (`/health`, `/predict`), tests, Docker, BD y Render | ⏳ Pendiente |
 | 5 | 2026-12-17 | Informe de rendimiento en test, README final y demo | ⏳ Pendiente |
 
@@ -93,8 +93,8 @@ El test con el dataset real se omite automáticamente si `data/stroke_dataset.cs
 
 ## Metodología de evaluación
 
-- El modelo y el **umbral de decisión** se eligen con **validación**. El conjunto de **test se evalúa una sola vez**, al final.
-- **Overfitting:** durante el desarrollo se vigila la brecha **train-val**; si supera **5 puntos**, se documenta y se mitiga (Dropout, EarlyStopping, L2). La brecha **train-test** se reporta una única vez en el informe final.
+- El modelo y el **umbral de decisión** se eligen con **validación**. El conjunto de **test se evalúa una sola vez**, tras aplicar la regla de selección (Hito 3); el informe del Hito 5 reporta ese resultado sin reajustar nada.
+- **Overfitting:** durante el desarrollo se vigila la brecha **train-val**; si supera **5 puntos**, se documenta y se mitiga (Dropout, EarlyStopping, L2). La brecha **train-test** se calcula una única vez, en esa evaluación en test, y se explica en el informe final.
 - **Métricas homogéneas** en todos los experimentos: recall, precisión, F1 y AUC-ROC (clase positiva). La accuracy no se usa como criterio.
 
 ### Regla de selección del modelo final (MLflow)
