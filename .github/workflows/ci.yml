@@ -25,19 +25,23 @@ jobs:
       - name: Checkout del repositorio
         uses: actions/checkout@v4
 
-      - name: Configurar Python 3.11
+      - name: Configurar Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: "pip"
           cache-dependency-path: requirements.txt
 
       - name: Instalar herramientas de validación CI
         run: |
           python -m pip install --upgrade pip
-          pip install ruff pytest pyyaml pandas numpy scikit-learn joblib
+          # requirements.txt actúa como restricciones: mismas versiones que en local.
+          # (pip no admite extras como `uvicorn[standard]` en un fichero de restricciones)
+          sed 's/\[[^]]*\]//' requirements.txt > "$RUNNER_TEMP/constraints.txt"
+          pip install -c "$RUNNER_TEMP/constraints.txt" ruff pytest pyyaml pandas numpy scikit-learn joblib
 
       - name: Validar estructura de carpetas y archivos clave
+        id: estructura
         run: |
           for dir in data notebooks src api modelos tests obsidian-vault; do
             if [ ! -d "$dir" ]; then
@@ -53,6 +57,7 @@ jobs:
           done
 
       - name: Validar sintaxis YAML de workflows y plantillas
+        id: yaml
         run: |
           python - <<'EOF'
           import pathlib
@@ -74,6 +79,7 @@ jobs:
           EOF
 
       - name: Validar enlaces internos de Obsidian
+        id: obsidian
         run: |
           python - <<'EOF'
           import pathlib
@@ -105,22 +111,35 @@ jobs:
           EOF
 
       - name: Ejecutar linter (ruff check)
+        id: ruff_check
         run: ruff check .
 
       - name: Verificar formato (ruff format --check)
+        id: ruff_format
         run: ruff format --check .
 
       - name: Ejecutar tests (pytest)
+        id: pytest
         run: pytest -v --tb=short
 
       - name: Publicar resumen CI
         if: always()
+        env:
+          ESTRUCTURA: ${{ steps.estructura.outcome }}
+          YAML: ${{ steps.yaml.outcome }}
+          OBSIDIAN: ${{ steps.obsidian.outcome }}
+          RUFF_CHECK: ${{ steps.ruff_check.outcome }}
+          RUFF_FORMAT: ${{ steps.ruff_format.outcome }}
+          PYTEST: ${{ steps.pytest.outcome }}
         run: |
+          # outcome: success | failure | cancelled | skipped (no ejecutado por un fallo previo)
+          estado() { case "$1" in success) echo "✅ OK" ;; failure) echo "❌ FALLO" ;; *) echo "⏭️ ${1:-no ejecutado}" ;; esac; }
           {
             echo "### Resumen CI"
-            echo "- Estructura de carpetas y archivos: OK"
-            echo "- Validación YAML de \`.github/\`: OK"
-            echo "- Enlaces internos de \`obsidian-vault/\`: OK"
-            echo "- \`ruff check .\` y \`ruff format --check .\`: OK"
-            echo "- \`pytest -v --tb=short\`: OK"
+            echo "- Estructura de carpetas y archivos: $(estado "$ESTRUCTURA")"
+            echo "- Validación YAML de \`.github/\`: $(estado "$YAML")"
+            echo "- Enlaces internos de \`obsidian-vault/\`: $(estado "$OBSIDIAN")"
+            echo "- \`ruff check .\`: $(estado "$RUFF_CHECK")"
+            echo "- \`ruff format --check .\`: $(estado "$RUFF_FORMAT")"
+            echo "- \`pytest -v --tb=short\`: $(estado "$PYTEST")"
           } >> "$GITHUB_STEP_SUMMARY"

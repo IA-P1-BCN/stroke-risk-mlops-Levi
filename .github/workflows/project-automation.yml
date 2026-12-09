@@ -252,12 +252,17 @@ jobs:
       - name: Actualizar columna Status en GitHub Projects V2 (y en Issues vinculadas)
         if: steps.check-config.outputs.ready == 'true'
         uses: actions/github-script@v7
+        # Valores pasados por entorno (no interpolados en el JS) para evitar romper o inyectar código.
+        env:
+          PROJECT_URL: ${{ vars.PROJECT_URL }}
+          PR_ITEM_ID: ${{ steps.add-to-project.outputs.itemId }}
+          TARGET_STATUS: ${{ steps.target-status.outputs.status }}
         with:
           github-token: ${{ secrets.PROJECTS_TOKEN }}
           script: |
-            const projectUrl = '${{ vars.PROJECT_URL }}';
-            const prItemId = '${{ steps.add-to-project.outputs.itemId }}';
-            const targetStatus = '${{ steps.target-status.outputs.status }}';
+            const projectUrl = process.env.PROJECT_URL || '';
+            const prItemId = process.env.PR_ITEM_ID || '';
+            const targetStatus = process.env.TARGET_STATUS || '';
 
             const urlMatch = projectUrl.match(/github\.com\/(orgs|users)\/([^/]+)\/projects\/(\d+)/);
             if (!urlMatch) {

@@ -32,3 +32,8 @@ obsidian-vault/.obsidian/cache
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Bases de datos locales (MLflow y registro de predicciones con datos de pacientes)
+*.db
+*.sqlite
+*.sqlite3

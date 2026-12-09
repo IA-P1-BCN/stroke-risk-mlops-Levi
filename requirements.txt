@@ -1,15 +1,28 @@
-pandas
-numpy
-scikit-learn
+# Dependencias del proyecto (Python 3.12).
+# Las versiones fijadas (==) coinciden con el entorno local `mlops` validado con pytest.
+# CI las usa como restricciones (`pip install -c`), así que local y CI no divergen.
+
+# Núcleo de datos y preprocesado (fijado: lo usa src/preprocesado.py y el artefacto .joblib)
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.9.1
+joblib==1.6.0
+
+# Visualización (EDA)
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# Calidad y tests
+pytest==9.2.0
+ruff==0.17.6
+pyyaml==6.0.4
+
+# Pendientes de fijar al instalarlos en su hito (aún no están en el entorno local):
+# fijar con la versión exacta instalada en cuanto se validen junto a numpy/pandas.
 tensorflow
 mlflow
+optuna
 fastapi
 uvicorn[standard]
 pydantic
-pytest
-ruff
 httpx
-optuna
-joblib
-matplotlib
-seaborn

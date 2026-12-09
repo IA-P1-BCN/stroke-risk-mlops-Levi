@@ -1,7 +1,11 @@
 name: CD
 
+# CD solo arranca cuando CI termina en `main`; el job exige que CI haya acabado en verde,
+# así nunca se construye ni despliega un commit con lint/tests fallidos.
 on:
-  push:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
     branches:
       - main
   workflow_dispatch:
@@ -10,17 +14,26 @@ permissions:
   contents: read
 
 concurrency:
-  group: cd-${{ github.ref }}
+  group: cd-main
   cancel-in-progress: false
 
 jobs:
   docker-build:
     name: Construir y validar imagen Docker
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
+    env:
+      # Commit exacto validado por CI (en workflow_run, github.sha es la cabeza actual de main).
+      IMAGE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
 
     steps:
       - name: Checkout del repositorio
         uses: actions/checkout@v4
+        with:
+          ref: ${{ env.IMAGE_SHA }}
 
       - name: Comprobar existencia de Dockerfile
         id: check_dockerfile
@@ -37,17 +50,17 @@ jobs:
 
       - name: Construir imagen Docker de la API
         if: steps.check_dockerfile.outputs.exists == 'true'
-        run: docker build -t stroke-risk-api:${{ github.sha }} .
+        run: docker build -t stroke-risk-api:${{ env.IMAGE_SHA }} .
 
       - name: Validar imagen Docker
         if: steps.check_dockerfile.outputs.exists == 'true'
-        run: docker image inspect stroke-risk-api:${{ github.sha }} > /dev/null
+        run: docker image inspect stroke-risk-api:${{ env.IMAGE_SHA }} > /dev/null
 
       - name: Resumen de validación Docker
         run: |
           if [ "${{ steps.check_dockerfile.outputs.exists }}" = "true" ]; then
             echo "### Docker Build OK" >> "$GITHUB_STEP_SUMMARY"
-            echo "- Imagen validada: \`stroke-risk-api:${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Imagen validada: \`stroke-risk-api:${{ env.IMAGE_SHA }}\`" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "### Validación pre-Docker OK" >> "$GITHUB_STEP_SUMMARY"
             echo "- \`Dockerfile\` aún no existe (Hito 4 / Nivel 🟠 Avanzado). Validación omitida limpiamente." >> "$GITHUB_STEP_SUMMARY"
@@ -67,7 +80,7 @@ jobs:
             curl --retry 3 -fsSL -X POST "$RENDER_DEPLOY_HOOK"
             {
               echo "### Despliegue Render OK"
-              echo "- Deploy hook disparado correctamente tras merge a \`main\`."
+              echo "- Deploy hook disparado correctamente tras CI en verde en \`main\`."
             } >> "$GITHUB_STEP_SUMMARY"
           else
             echo "::notice::RENDER_DEPLOY_HOOK no configurado; despliegue en Render omitido limpiamente."
