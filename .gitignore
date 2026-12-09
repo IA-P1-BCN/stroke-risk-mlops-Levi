@@ -21,6 +21,13 @@ dist/
 build/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+
+# Informes de tests y cobertura (CI los publica como artefactos)
+.coverage
+.coverage.*
+coverage.xml
+reports/
 
 # Estado volátil de Obsidian
 obsidian-vault/.obsidian/workspace.json

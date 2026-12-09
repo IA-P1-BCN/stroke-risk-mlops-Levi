@@ -17,21 +17,29 @@ concurrency:
   group: cd-main
   cancel-in-progress: false
 
+env:
+  # Commit exacto validado por CI (en workflow_run, github.sha es la cabeza actual de main).
+  IMAGE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+  IMAGE_NAME: stroke-risk-api
+  # Puerto y endpoint que debe exponer la API dockerizada (Hito 4).
+  API_PORT: "8000"
+  HEALTH_PATH: /health
+
 jobs:
   docker-build:
-    name: Construir y validar imagen Docker
+    name: Construir, probar y escanear imagen Docker
+    # Ejecución manual solo desde main: nunca se despliega una rama sin revisar.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
-    env:
-      # Commit exacto validado por CI (en workflow_run, github.sha es la cabeza actual de main).
-      IMAGE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    timeout-minutes: 30
 
     steps:
-      - name: Checkout del repositorio
-        uses: actions/checkout@v4
+      - name: Checkout del commit validado por CI
+        uses: actions/checkout@v7
         with:
           ref: ${{ env.IMAGE_SHA }}
 
@@ -46,46 +54,150 @@ jobs:
 
       - name: Configurar Docker Buildx
         if: steps.check_dockerfile.outputs.exists == 'true'
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
-      - name: Construir imagen Docker de la API
+      - name: Construir imagen Docker de la API (con caché)
         if: steps.check_dockerfile.outputs.exists == 'true'
-        run: docker build -t stroke-risk-api:${{ env.IMAGE_SHA }} .
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          push: false
+          tags: ${{ env.IMAGE_NAME }}:${{ env.IMAGE_SHA }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
-      - name: Validar imagen Docker
+      - name: Prueba de humo del contenedor (GET /health)
         if: steps.check_dockerfile.outputs.exists == 'true'
-        run: docker image inspect stroke-risk-api:${{ env.IMAGE_SHA }} > /dev/null
+        run: |
+          docker run -d --name api-smoke -p "${API_PORT}:${API_PORT}" "${IMAGE_NAME}:${IMAGE_SHA}"
+          for intento in $(seq 1 30); do
+            if curl -fsS "http://localhost:${API_PORT}${HEALTH_PATH}"; then
+              echo
+              echo "API sana tras ${intento} intento(s)."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::La API no respondió en ${HEALTH_PATH} tras 60 s."
+          docker logs api-smoke
+          exit 1
+
+      - name: Parar contenedor de prueba
+        if: always() && steps.check_dockerfile.outputs.exists == 'true'
+        run: docker rm -f api-smoke || true
+
+      - name: Escanear vulnerabilidades de la imagen (Trivy)
+        if: steps.check_dockerfile.outputs.exists == 'true'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE_NAME }}:${{ env.IMAGE_SHA }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
 
       - name: Resumen de validación Docker
+        env:
+          DOCKERFILE_EXISTS: ${{ steps.check_dockerfile.outputs.exists }}
         run: |
-          if [ "${{ steps.check_dockerfile.outputs.exists }}" = "true" ]; then
-            echo "### Docker Build OK" >> "$GITHUB_STEP_SUMMARY"
-            echo "- Imagen validada: \`stroke-risk-api:${{ env.IMAGE_SHA }}\`" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$DOCKERFILE_EXISTS" = "true" ]; then
+            {
+              echo "### Docker OK"
+              echo "- Imagen construida: \`${IMAGE_NAME}:${IMAGE_SHA}\`"
+              echo "- Prueba de humo \`GET ${HEALTH_PATH}\` en el puerto ${API_PORT}: ✅"
+              echo "- Trivy sin vulnerabilidades CRITICAL/HIGH con solución disponible: ✅"
+            } >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "### Validación pre-Docker OK" >> "$GITHUB_STEP_SUMMARY"
-            echo "- \`Dockerfile\` aún no existe (Hito 4 / Nivel 🟠 Avanzado). Validación omitida limpiamente." >> "$GITHUB_STEP_SUMMARY"
+            {
+              echo "### Validación pre-Docker OK"
+              echo "- \`Dockerfile\` aún no existe (Hito 4 / Nivel 🟠 Avanzado). Validación omitida limpiamente."
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
 
   deploy-render:
     name: Desplegar en Render
     needs: docker-build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
 
     steps:
-      - name: Disparar deploy hook de Render (si existe el secreto)
+      - name: Comprobar que el commit sigue siendo la cabeza de main
+        id: vigente
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cabeza=$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)
+          if [ "$cabeza" = "$IMAGE_SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::main avanzó a ${cabeza}; se omite este despliegue (lo hará el CD del commit nuevo)."
+          fi
+
+      - name: Disparar deploy hook de Render y esperar a que termine
+        id: render
+        if: steps.vigente.outputs.deploy == 'true'
         env:
           RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
         run: |
-          if [ -n "$RENDER_DEPLOY_HOOK" ]; then
-            curl --retry 3 -fsSL -X POST "$RENDER_DEPLOY_HOOK"
-            {
-              echo "### Despliegue Render OK"
-              echo "- Deploy hook disparado correctamente tras CI en verde en \`main\`."
-            } >> "$GITHUB_STEP_SUMMARY"
-          else
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
             echo "::notice::RENDER_DEPLOY_HOOK no configurado; despliegue en Render omitido limpiamente."
             {
               echo "### Despliegue Render omitido"
               echo "- \`RENDER_DEPLOY_HOOK\` aún no está configurado en Secrets del repositorio."
             } >> "$GITHUB_STEP_SUMMARY"
+            echo "triggered=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+
+          respuesta=$(curl --retry 3 -fsSL -X POST "$RENDER_DEPLOY_HOOK")
+          echo "triggered=true" >> "$GITHUB_OUTPUT"
+          deploy_id=$(echo "$respuesta" | jq -r '.deploy.id // empty' 2>/dev/null || true)
+          service_id=$(echo "$RENDER_DEPLOY_HOOK" | grep -oE 'srv-[a-z0-9]+' || true)
+
+          # Con RENDER_API_KEY se sigue el deploy hasta que queda "live" o falla.
+          if [ -n "$RENDER_API_KEY" ] && [ -n "$deploy_id" ] && [ -n "$service_id" ]; then
+            for _ in $(seq 1 60); do
+              estado=$(curl -fsS -H "Authorization: Bearer ${RENDER_API_KEY}" \
+                "https://api.render.com/v1/services/${service_id}/deploys/${deploy_id}" | jq -r .status)
+              echo "Estado del deploy ${deploy_id}: ${estado}"
+              case "$estado" in
+                live) break ;;
+                build_failed|update_failed|canceled|deactivated|pre_deploy_failed)
+                  echo "::error::El deploy de Render terminó en estado '${estado}'."
+                  exit 1 ;;
+              esac
+              sleep 10
+            done
+            [ "$estado" = "live" ] || { echo "::error::El deploy de Render no llegó a 'live' en 10 min."; exit 1; }
+          else
+            echo "::notice::Sin RENDER_API_KEY no se sigue el estado del deploy; solo se dispara el hook."
+          fi
+
+          {
+            echo "### Despliegue Render OK"
+            echo "- Deploy hook disparado tras CI en verde en \`main\` (commit \`${IMAGE_SHA}\`)."
+            if [ -n "$deploy_id" ]; then echo "- Deploy: \`${deploy_id}\`"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verificar el servicio publicado (GET /health)
+        if: steps.render.outputs.triggered == 'true' && vars.RENDER_SERVICE_URL != ''
+        env:
+          SERVICE_URL: ${{ vars.RENDER_SERVICE_URL }}
+        run: |
+          url="${SERVICE_URL%/}${HEALTH_PATH}"
+          # Render free puede tardar en despertar el servicio: hasta 5 min de reintentos.
+          for intento in $(seq 1 30); do
+            if curl -fsS --max-time 20 "$url"; then
+              echo
+              echo "Servicio sano tras ${intento} intento(s): ${url}"
+              echo "- Servicio verificado: ${url} ✅" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::El servicio publicado no respondió en ${url}."
+          exit 1

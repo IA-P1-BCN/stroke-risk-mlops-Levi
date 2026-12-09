@@ -4,9 +4,63 @@ line-length = 100
 exclude = ["mlops", ".venv", "venv"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP"]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes
+    "I",       # orden de imports
+    "B",       # bugbear: errores probables
+    "UP",      # sintaxis moderna de Python 3.12
+    "SIM",     # simplificaciones
+    "C4",      # comprensiones
+    "PIE",     # código innecesario
+    "RET",     # returns coherentes
+    "PTH",     # pathlib en lugar de os.path
+    "ARG",     # argumentos sin usar
+    "ERA",     # código comentado
+    "T20",     # print olvidados
+    "PT",      # buenas prácticas de pytest
+    "S",       # seguridad (bandit)
+    "PL",      # pylint
+    "RUF",     # reglas propias de ruff
+]
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # tipografía española (–, ×, «») en textos y comentarios
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests: assert es la API de pytest, los umbrales numéricos son explícitos a propósito
+# y test_smoke importa los paquetes dentro del test para comprobar que son importables.
+"tests/**" = ["S101", "PLR2004", "PLC0415"]
+# Scripts CLI: informan por consola y el bootstrap invoca `gh` con argumentos controlados.
+"scripts/**" = ["T201", "S603", "S607", "PLR0912", "PLR0915"]
+"notebooks/**" = ["T201", "S101", "PLR2004"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src", "api", "scripts"]
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_return_any = true
+no_implicit_optional = true
+strict_equality = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra"
+addopts = "-ra --strict-markers"
+xfail_strict = true
+
+[tool.coverage.run]
+source = ["src", "api"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_empty = true
+exclude_also = ["if __name__ == .__main__.:"]
+
+[tool.bandit]
+exclude_dirs = ["tests", "mlops", ".venv", "venv"]

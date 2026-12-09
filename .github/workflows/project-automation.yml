@@ -25,9 +25,10 @@ jobs:
       (github.event.action == 'opened' || github.event.action == 'reopened') &&
       !contains(github.event.issue.labels.*.name, 'daily-standup')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Asignar etiquetas y Milestone automáticos desde Issue Form
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -96,9 +97,10 @@ jobs:
       github.event.action != 'closed' &&
       github.event.pull_request.state == 'open'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Validar convención de rama y sincronizar trazabilidad en PR
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -200,6 +202,7 @@ jobs:
       github.event.action == 'closed' ||
       github.event.pull_request.state == 'open'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Verificar configuración de PROJECT_URL y PROJECTS_TOKEN
         id: check-config
@@ -223,7 +226,7 @@ jobs:
       - name: Añadir Issue o PR a GitHub Projects V2
         id: add-to-project
         if: steps.check-config.outputs.ready == 'true'
-        uses: actions/add-to-project@v1.0.2
+        uses: actions/add-to-project@v2.0.1
         with:
           project-url: ${{ vars.PROJECT_URL }}
           github-token: ${{ secrets.PROJECTS_TOKEN }}
@@ -231,7 +234,7 @@ jobs:
       - name: Determinar estado objetivo en el tablero
         id: target-status
         if: steps.check-config.outputs.ready == 'true'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const event = context.eventName;
@@ -261,7 +264,7 @@ jobs:
 
       - name: Actualizar columna Status en GitHub Projects V2 (y en Issues vinculadas)
         if: steps.check-config.outputs.ready == 'true'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         # Valores pasados por entorno (no interpolados en el JS) para evitar romper o inyectar código.
         env:
           PROJECT_URL: ${{ vars.PROJECT_URL }}

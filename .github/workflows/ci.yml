@@ -16,48 +16,180 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-jobs:
-  lint-and-test:
-    name: Lint, formato, estructura y tests
-    runs-on: ubuntu-latest
+env:
+  PYTHON_VERSION: "3.12"
+  ACTIONLINT_VERSION: "1.7.12"
+  PIP_AUDIT_VERSION: "2.10.1"
+  # requirements.txt actúa como restricciones: mismas versiones que en local.
+  # (pip no admite extras como `uvicorn[standard]` en un fichero de restricciones)
+  CONSTRAINTS: ${{ github.workspace }}/.ci-constraints.txt
 
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1. Calidad estática del código: lint, formato y tipos.
+  # ---------------------------------------------------------------------------
+  calidad:
+    name: Lint, formato y tipos
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout del repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Configurar Python 3.12
-        uses: actions/setup-python@v5
+      - name: Configurar Python
+        uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: ${{ env.PYTHON_VERSION }}
           cache: "pip"
           cache-dependency-path: requirements.txt
 
-      - name: Instalar herramientas de validación CI
+      - name: Instalar herramientas
         run: |
+          sed 's/\[[^]]*\]//' requirements.txt > "$CONSTRAINTS"
           python -m pip install --upgrade pip
-          # requirements.txt actúa como restricciones: mismas versiones que en local.
-          # (pip no admite extras como `uvicorn[standard]` en un fichero de restricciones)
-          sed 's/\[[^]]*\]//' requirements.txt > "$RUNNER_TEMP/constraints.txt"
-          pip install -c "$RUNNER_TEMP/constraints.txt" ruff pytest pyyaml pandas numpy scikit-learn joblib
+          pip install -c "$CONSTRAINTS" ruff mypy pandas-stubs pytest pandas numpy scikit-learn joblib
+
+      - name: Linter (ruff check)
+        run: ruff check . --output-format=github
+
+      - name: Formato (ruff format --check)
+        run: ruff format --check --diff .
+
+      - name: Tipos (mypy)
+        run: mypy
+
+  # ---------------------------------------------------------------------------
+  # 2. Tests unitarios con cobertura mínima (umbral en pyproject.toml).
+  # ---------------------------------------------------------------------------
+  tests:
+    name: Tests y cobertura
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v7
+
+      - name: Configurar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Instalar dependencias de test
+        run: |
+          sed 's/\[[^]]*\]//' requirements.txt > "$CONSTRAINTS"
+          python -m pip install --upgrade pip
+          pip install -c "$CONSTRAINTS" pytest pytest-cov pandas numpy scikit-learn joblib
+          pip check
+
+      - name: Ejecutar pytest con cobertura
+        run: |
+          pytest -v --tb=short \
+            --cov --cov-report=term --cov-report=xml --cov-report=markdown-append:"$GITHUB_STEP_SUMMARY" \
+            --junitxml=reports/junit.xml
+
+      - name: Publicar informes de tests y cobertura
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informes-tests
+          path: |
+            coverage.xml
+            reports/junit.xml
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # 3. Seguridad: análisis estático, vulnerabilidades y ficheros sensibles.
+  # ---------------------------------------------------------------------------
+  seguridad:
+    name: Seguridad y dependencias
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v7
+
+      - name: Configurar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Instalar herramientas
+        run: |
+          sed 's/\[[^]]*\]//' requirements.txt > "$CONSTRAINTS"
+          python -m pip install --upgrade pip
+          pip install -c "$CONSTRAINTS" bandit "pip-audit==${PIP_AUDIT_VERSION}"
+
+      - name: Dependencias fijadas con versión exacta (==)
+        run: |
+          sin_fijar=$(grep -vE '^\s*(#|$)' requirements.txt | grep -v '==' || true)
+          if [ -n "$sin_fijar" ]; then
+            echo "::error file=requirements.txt::Dependencias sin versión exacta:"
+            echo "$sin_fijar"
+            exit 1
+          fi
+          echo "Todas las dependencias de requirements.txt están fijadas."
+
+      - name: Vulnerabilidades conocidas en dependencias (pip-audit)
+        run: pip-audit -r requirements.txt --no-deps --disable-pip --progress-spinner off
+
+      - name: Análisis de seguridad del código (bandit, severidad media o alta)
+        run: bandit -c pyproject.toml -r src api scripts -ll
+
+      - name: Sin secretos, datos ni artefactos pesados versionados
+        run: |
+          prohibidos=$(git ls-files | grep -E '(^|/)\.env$|^data/.*\.(csv|parquet)$|\.(db|sqlite3?)$|^(mlruns|mlartifacts)/' || true)
+          if [ -n "$prohibidos" ]; then
+            echo "::error::Ficheros que no deben estar en Git (ver .gitignore):"
+            echo "$prohibidos"
+            exit 1
+          fi
+          grandes=$(git ls-files -z | xargs -0 du -k | awk '$1 > 5120 {print $2 " (" $1 " KB)"}')
+          if [ -n "$grandes" ]; then
+            echo "::error::Ficheros versionados de más de 5 MB:"
+            echo "$grandes"
+            exit 1
+          fi
+          echo "Sin ficheros sensibles ni pesados en el repositorio."
+
+  # ---------------------------------------------------------------------------
+  # 4. Repositorio: estructura, workflows, notebooks y enlaces de documentación.
+  # ---------------------------------------------------------------------------
+  repositorio:
+    name: Estructura, workflows y documentación
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v7
+
+      - name: Configurar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Instalar herramientas
+        run: |
+          sed 's/\[[^]]*\]//' requirements.txt > "$CONSTRAINTS"
+          python -m pip install --upgrade pip
+          pip install -c "$CONSTRAINTS" pyyaml
 
       - name: Validar estructura de carpetas y archivos clave
-        id: estructura
         run: |
           for dir in data notebooks src api modelos tests obsidian-vault; do
-            if [ ! -d "$dir" ]; then
-              echo "Error: falta la carpeta obligatoria '$dir'"
-              exit 1
-            fi
+            [ -d "$dir" ] || { echo "::error::Falta la carpeta obligatoria '$dir'"; exit 1; }
           done
           for file in .gitignore .env.example requirements.txt pyproject.toml CONTRIBUTING.md README.md; do
-            if [ ! -f "$file" ]; then
-              echo "Error: falta el archivo obligatorio '$file'"
-              exit 1
-            fi
+            [ -f "$file" ] || { echo "::error::Falta el archivo obligatorio '$file'"; exit 1; }
           done
 
-      - name: Validar sintaxis YAML de workflows y plantillas
-        id: yaml
+      - name: Validar sintaxis YAML de .github/
         run: |
           python - <<'EOF'
           import pathlib
@@ -69,77 +201,99 @@ jobs:
               data = yaml.safe_load(path.read_text(encoding="utf-8"))
               assert data is not None, f"YAML vacío: {path}"
               print(f"YAML OK: {path}")
-
-          for wf in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
-              for lineno, line in enumerate(wf.read_text(encoding="utf-8").splitlines(), start=1):
-                  if line.startswith("    if:") and "hashFiles(" in line:
-                      raise AssertionError(
-                          f"{wf}:{lineno} usa hashFiles() a nivel de job, lo cual es inválido en GitHub Actions"
-                      )
           EOF
 
-      - name: Validar enlaces internos de Obsidian
-        id: obsidian
+      - name: Lint de workflows (actionlint + shellcheck)
+        run: |
+          bash <(curl -sSfL "https://raw.githubusercontent.com/rhysd/actionlint/v${ACTIONLINT_VERSION}/scripts/download-actionlint.bash") "${ACTIONLINT_VERSION}"
+          ./actionlint -color
+
+      - name: Lint del Dockerfile (hadolint, si existe)
+        run: |
+          if [ -f Dockerfile ]; then
+            docker run --rm -i hadolint/hadolint < Dockerfile
+          else
+            echo "Dockerfile aún no existe (Hito 4); lint omitido."
+          fi
+
+      - name: Validar notebooks (JSON válido y sin celdas con error)
+        run: |
+          python - <<'EOF'
+          import json
+          import pathlib
+
+          notebooks = sorted(pathlib.Path("notebooks").rglob("*.ipynb"))
+          errores = []
+          for nb_path in notebooks:
+              nb = json.loads(nb_path.read_text(encoding="utf-8"))
+              for i, cell in enumerate(nb.get("cells", []), start=1):
+                  for out in cell.get("outputs", []):
+                      if out.get("output_type") == "error":
+                          errores.append(f"{nb_path} celda {i}: {out.get('ename')}: {out.get('evalue')}")
+              print(f"Notebook OK: {nb_path}")
+          assert not errores, "Celdas con error guardado:\n" + "\n".join(errores)
+          EOF
+
+      - name: Validar enlaces de Obsidian y de la documentación
         run: |
           python - <<'EOF'
           import pathlib
           import re
 
           vault = pathlib.Path("obsidian-vault")
-          md_files = list(vault.rglob("*.md"))
-          stems = {p.stem: p for p in md_files}
-          rel_from_vault = {p.relative_to(vault).with_suffix("").as_posix(): p for p in md_files}
+          vault_md = list(vault.rglob("*.md"))
+          stems = {p.stem for p in vault_md}
+          rel_from_vault = {p.relative_to(vault).with_suffix("").as_posix() for p in vault_md}
+          raiz_md = [*pathlib.Path(".").glob("*.md"), *pathlib.Path("docs").rglob("*.md"),
+                     *pathlib.Path(".github").rglob("*.md")]
 
-          broken_wiki = []
-          broken_rel = []
-          for p in md_files:
-              text = p.read_text(encoding="utf-8")
-              for m in re.finditer(r"\[\[([^\]]+)\]\]", text):
+          broken_wiki, broken_rel = [], []
+          for p in vault_md:
+              for m in re.finditer(r"\[\[([^\]]+)\]\]", p.read_text(encoding="utf-8")):
                   target = m.group(1).split("|")[0].split("#")[0].strip()
                   if target and target not in stems and target not in rel_from_vault:
                       broken_wiki.append((p.as_posix(), target))
-              for m in re.finditer(r"\]\(([^)]+)\)", text):
-                  link = m.group(1).strip()
-                  if link.startswith(("http://", "https://", "#")):
+          for p in [*vault_md, *raiz_md]:
+              for m in re.finditer(r"\]\(([^)\s]+)\)", p.read_text(encoding="utf-8")):
+                  link = m.group(1).split("#")[0].strip()
+                  if not link or link.startswith(("http://", "https://", "mailto:")):
                       continue
                   if not (p.parent / link).resolve().exists():
                       broken_rel.append((p.as_posix(), link))
 
           assert not broken_wiki, f"Wikilinks rotos: {broken_wiki}"
           assert not broken_rel, f"Enlaces relativos rotos: {broken_rel}"
-          print(f"Obsidian OK: {len(md_files)} notas validadas sin enlaces rotos.")
+          print(f"Enlaces OK: {len(vault_md)} notas de Obsidian y {len(raiz_md)} documentos.")
           EOF
 
-      - name: Ejecutar linter (ruff check)
-        id: ruff_check
-        run: ruff check .
-
-      - name: Verificar formato (ruff format --check)
-        id: ruff_format
-        run: ruff format --check .
-
-      - name: Ejecutar tests (pytest)
-        id: pytest
-        run: pytest -v --tb=short
-
-      - name: Publicar resumen CI
-        if: always()
+  # ---------------------------------------------------------------------------
+  # Check agregado: es el que exige la protección de `main`. No cambiar su nombre
+  # sin actualizar antes la regla de protección de la rama.
+  # ---------------------------------------------------------------------------
+  ci-ok:
+    name: Lint, formato, estructura y tests
+    if: always()
+    needs: [calidad, tests, seguridad, repositorio]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Resumen y veredicto final
         env:
-          ESTRUCTURA: ${{ steps.estructura.outcome }}
-          YAML: ${{ steps.yaml.outcome }}
-          OBSIDIAN: ${{ steps.obsidian.outcome }}
-          RUFF_CHECK: ${{ steps.ruff_check.outcome }}
-          RUFF_FORMAT: ${{ steps.ruff_format.outcome }}
-          PYTEST: ${{ steps.pytest.outcome }}
+          CALIDAD: ${{ needs.calidad.result }}
+          TESTS: ${{ needs.tests.result }}
+          SEGURIDAD: ${{ needs.seguridad.result }}
+          REPOSITORIO: ${{ needs.repositorio.result }}
         run: |
-          # outcome: success | failure | cancelled | skipped (no ejecutado por un fallo previo)
           estado() { case "$1" in success) echo "✅ OK" ;; failure) echo "❌ FALLO" ;; *) echo "⏭️ ${1:-no ejecutado}" ;; esac; }
           {
             echo "### Resumen CI"
-            echo "- Estructura de carpetas y archivos: $(estado "$ESTRUCTURA")"
-            echo "- Validación YAML de \`.github/\`: $(estado "$YAML")"
-            echo "- Enlaces internos de \`obsidian-vault/\`: $(estado "$OBSIDIAN")"
-            echo "- \`ruff check .\`: $(estado "$RUFF_CHECK")"
-            echo "- \`ruff format --check .\`: $(estado "$RUFF_FORMAT")"
-            echo "- \`pytest -v --tb=short\`: $(estado "$PYTEST")"
+            echo "| Job | Resultado |"
+            echo "|---|---|"
+            echo "| Lint, formato y tipos (\`ruff\`, \`mypy\`) | $(estado "$CALIDAD") |"
+            echo "| Tests y cobertura (\`pytest\`, cobertura ≥ 85 %) | $(estado "$TESTS") |"
+            echo "| Seguridad y dependencias (\`bandit\`, \`pip-audit\`, ficheros sensibles) | $(estado "$SEGURIDAD") |"
+            echo "| Estructura, workflows y documentación (\`actionlint\`, notebooks, enlaces) | $(estado "$REPOSITORIO") |"
           } >> "$GITHUB_STEP_SUMMARY"
+          for r in "$CALIDAD" "$TESTS" "$SEGURIDAD" "$REPOSITORIO"; do
+            [ "$r" = "success" ] || { echo "::error::Algún job de CI no terminó en verde."; exit 1; }
+          done

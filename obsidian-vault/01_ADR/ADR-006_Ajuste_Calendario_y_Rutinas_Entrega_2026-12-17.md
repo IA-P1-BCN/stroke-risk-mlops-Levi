@@ -38,7 +38,7 @@ Se adopta la **Opción 2** con el siguiente calendario oficial y rutina operativ
 
 ### 3.2. Rutina diaria en 3 bloques
 1. **Apertura / Daily (`09:00 CET` / `08:00 UTC`, 10–15 min):** revisar el resumen de `daily-standup.yml`, actualizar la nota en `obsidian-vault/04_Daily_Standups/`, comprobar la cuenta atrás al `2026-12-17` y mover la tarjeta activa a `In Progress`.
-2. **Ejecución atómica (GitHub Flow):** 1 Issue = 1 rama corta desde `main` (`feat/`, `exp/`, `fix/`, `docs/`, `ci/`), validación local obligatoria (`ruff check .`, `ruff format --check .`, `pytest -v`), control de brecha `train - val <= 5` puntos en experimentos y PR con `Closes #N`.
+2. **Ejecución atómica (GitHub Flow):** 1 Issue = 1 rama corta desde `main` (`feat/`, `exp/`, `fix/`, `docs/`, `ci/`), validación local obligatoria (`ruff check .`, `ruff format --check .`, `mypy`, `pytest --cov`), control de brecha `train - val <= 5` puntos en experimentos y PR con `Closes #N`.
 3. **Cierre / Sync Kanban:** squash merge tras CI en verde, verificación de paso a `Done` en Project `#76` y `03_Kanban_Obsidian.md`, y comprobación del *Gate* vigente.
 
 ### 3.3. Puertas de control (*Scope & Code Freeze Gates*)

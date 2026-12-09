@@ -78,17 +78,26 @@ guardar_preprocesador(datos.preprocesador)  # modelos/preprocesador.joblib
 ## Calidad y tests
 
 ```bash
-ruff check .
-ruff format --check .
-pytest -v
+ruff check .                                # lint (reglas en pyproject.toml)
+ruff format --check .                       # formato
+mypy                                        # tipos (src/, api/, scripts/)
+bandit -c pyproject.toml -r src api scripts -ll   # seguridad
+pytest --cov                                # tests con cobertura mínima del 85 %
 ```
 
 El test con el dataset real se omite automáticamente si `data/stroke_dataset.csv` no existe (por ejemplo, en CI).
 
 ### CI/CD
 
-- **CI** (`.github/workflows/ci.yml`): estructura del repo, YAML, enlaces de Obsidian, `ruff` y `pytest` en cada PR y push a `main`.
-- **CD** (`.github/workflows/cd.yml`): solo se ejecuta tras un CI en verde en `main`. Construye la imagen Docker (cuando exista el `Dockerfile`) y dispara el deploy en Render (si está configurado `RENDER_DEPLOY_HOOK`).
+- **CI** (`.github/workflows/ci.yml`), en cada PR y push a `main`, con cuatro jobs en paralelo:
+  - **Lint, formato y tipos:** `ruff check`, `ruff format --check` y `mypy`.
+  - **Tests y cobertura:** `pytest` con cobertura mínima del 85 % sobre `src/` y `api/`; publica `coverage.xml` y `junit.xml` como artefactos.
+  - **Seguridad y dependencias:** `bandit`, `pip-audit` (vulnerabilidades conocidas), versiones exactas (`==`) en `requirements.txt` y sin secretos, datos ni ficheros de más de 5 MB en Git.
+  - **Estructura, workflows y documentación:** carpetas obligatorias, YAML, `actionlint` + `shellcheck`, `hadolint` (si hay `Dockerfile`), notebooks sin celdas con error y enlaces de Obsidian y de la documentación.
+  - El check agregado **`Lint, formato, estructura y tests`** solo pasa si los cuatro jobs pasan; es el que exige la protección de `main`.
+- **CD** (`.github/workflows/cd.yml`): solo se ejecuta tras un CI en verde en `main` (o a mano desde `main`).
+  - Cuando exista el `Dockerfile`: construye la imagen con caché, arranca el contenedor y comprueba `GET /health` en el puerto 8000, y la escanea con Trivy (falla con vulnerabilidades CRITICAL/HIGH que tengan solución).
+  - Despliega en Render solo si el commit sigue siendo la cabeza de `main`. Secretos y variables opcionales: `RENDER_DEPLOY_HOOK` (dispara el deploy), `RENDER_API_KEY` (espera a que el deploy quede `live`) y la variable `RENDER_SERVICE_URL` (verifica `/health` del servicio publicado).
 - Flujo de trabajo, ramas y convenciones de commits: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Metodología de evaluación

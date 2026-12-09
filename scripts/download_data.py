@@ -26,12 +26,16 @@ def download_stroke_dataset(
     if output_path.exists() and not force:
         return output_path
 
+    # Solo HTTPS: evita que una URL file:// u otro esquema lea ficheros locales.
+    if not url.startswith("https://"):
+        raise ValueError(f"Solo se admiten URLs https:// para descargar el dataset: {url}")
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    request = urllib.request.Request(
+    request = urllib.request.Request(  # noqa: S310 - esquema validado arriba
         url,
         headers={"User-Agent": "stroke-risk-mlops-downloader/1.0"},
     )
-    with urllib.request.urlopen(request, timeout=30) as response:
+    with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310  # nosec B310
         payload = response.read()
 
     preview = payload[:512].decode("utf-8", errors="ignore").lstrip().lower()

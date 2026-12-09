@@ -252,7 +252,7 @@ DAILY_PLAN: tuple[DailyPlanEntry, ...] = (
     DailyPlanEntry(
         day_num="04",
         date="2026-12-11",
-        title="[Daily 04/10][2026-12-11] Hito 2 — Red neuronal Keras y tratamiento de desbalance",  # noqa: E501
+        title="[Daily 04/10][2026-12-11] Hito 2 — Red neuronal Keras y tratamiento de desbalance",
         milestone=MILESTONES[1][0],
         hito="Hito 2",
         nivel="🟢 Esencial",
@@ -932,17 +932,33 @@ def run_gh(
 def run_gh_json(args: list[str], *, stdin_text: str | None = None) -> dict | list:
     """Ejecuta un comando `gh` y deserializa su salida JSON."""
     res = run_gh(args, stdin_text=stdin_text)
-    return json.loads(res.stdout)
+    data: dict | list = json.loads(res.stdout)
+    return data
+
+
+def _como_dict(valor: dict | list) -> dict:
+    """Valida que la respuesta JSON de `gh` sea un objeto (no se elimina con `python -O`)."""
+    if not isinstance(valor, dict):
+        raise TypeError(f"Se esperaba un objeto JSON de `gh` y llegó {type(valor).__name__}")
+    return valor
+
+
+def _como_lista(valor: dict | list) -> list:
+    """Valida que la respuesta JSON de `gh` sea una lista (no se elimina con `python -O`)."""
+    if not isinstance(valor, list):
+        raise TypeError(f"Se esperaba una lista JSON de `gh` y llegó {type(valor).__name__}")
+    return valor
 
 
 def graphql(query: str, variables: dict | None = None) -> dict:
     """Ejecuta una consulta o mutación GraphQL mediante stdin."""
     payload = {"query": query, "variables": variables or {}}
-    res = run_gh_json(["api", "graphql", "--input", "-"], stdin_text=json.dumps(payload))
-    assert isinstance(res, dict)
+    res = _como_dict(
+        run_gh_json(["api", "graphql", "--input", "-"], stdin_text=json.dumps(payload))
+    )
     if "errors" in res:
         raise RuntimeError(f"Error GraphQL: {res['errors']}")
-    return res["data"]
+    return _como_dict(res["data"])
 
 
 def find_or_create_project() -> tuple[str, int, str, str]:
@@ -954,7 +970,7 @@ def find_or_create_project() -> tuple[str, int, str, str]:
         listed = run_gh_json(
             ["project", "list", "--owner", owner, "--limit", "100", "--format", "json"]
         )
-        assert isinstance(listed, dict)
+        listed = _como_dict(listed)
         for proj in listed.get("projects", []):
             if proj.get("title") == PROJECT_TITLE:
                 return owner, int(proj["number"]), proj["id"], proj["url"]
@@ -1000,7 +1016,7 @@ def ensure_fields(project_number: int, owner: str) -> dict[str, dict]:
     fields_data = run_gh_json(
         ["project", "field-list", str(project_number), "--owner", owner, "--format", "json"]
     )
-    assert isinstance(fields_data, dict)
+    fields_data = _como_dict(fields_data)
     fields = {f["name"]: f for f in fields_data.get("fields", [])}
 
     status_field = fields["Status"]
@@ -1070,7 +1086,7 @@ def ensure_fields(project_number: int, owner: str) -> dict[str, dict]:
     refreshed = run_gh_json(
         ["project", "field-list", str(project_number), "--owner", owner, "--format", "json"]
     )
-    assert isinstance(refreshed, dict)
+    refreshed = _como_dict(refreshed)
     return {f["name"]: f for f in refreshed.get("fields", [])}
 
 
@@ -1094,7 +1110,7 @@ def ensure_labels_and_milestones() -> None:
     print(f"[OK] {len(LABELS)} etiquetas sincronizadas.")
 
     existing_ms = run_gh_json(["api", f"repos/{REPO}/milestones?state=all"])
-    assert isinstance(existing_ms, list)
+    existing_ms = _como_lista(existing_ms)
     ms_by_title = {ms["title"]: ms for ms in existing_ms}
     for title, description, due_on in MILESTONES:
         if title not in ms_by_title:
@@ -1136,7 +1152,7 @@ def option_id(field: dict, target_name: str) -> str:
     """Obtiene el ID de opción en un campo SINGLE_SELECT."""
     for opt in field.get("options", []):
         if opt["name"].lower() == target_name.lower():
-            return opt["id"]
+            return str(opt["id"])
     raise KeyError(f"Opción '{target_name}' no encontrada en campo '{field['name']}'")
 
 
@@ -1204,7 +1220,7 @@ def ensure_backlog_items(
             "number,title,url,body",
         ]
     )
-    assert isinstance(existing_issues, list)
+    existing_issues = _como_lista(existing_issues)
     by_title = {item["title"]: item for item in existing_issues}
 
     existing_items_data = run_gh_json(
@@ -1220,7 +1236,7 @@ def ensure_backlog_items(
             "json",
         ]
     )
-    assert isinstance(existing_items_data, dict)
+    existing_items_data = _como_dict(existing_items_data)
     items_by_url: dict[str, dict] = {}
     for item in existing_items_data.get("items", []):
         url = item.get("content", {}).get("url")
@@ -1285,7 +1301,7 @@ def ensure_backlog_items(
                     "json",
                 ]
             )
-            assert isinstance(added, dict)
+            added = _como_dict(added)
             item_id = added["id"]
             item_entry = {}
 
@@ -1319,7 +1335,7 @@ def move_issue_status(issue_number: int, target_status: str) -> None:
             "json",
         ]
     )
-    assert isinstance(added, dict)
+    added = _como_dict(added)
     set_single_select(added["id"], project_id, fields["Status"], target_status)
     print(f"[OK] Issue #{issue_number} movida a '{target_status}'.")
 
@@ -1345,7 +1361,7 @@ def fetch_project_views(project_number: int, owner: str) -> list[dict]:
     }}
     """
     data = graphql(query, {"owner": owner, "number": project_number})
-    return data[scope_field]["projectV2"]["views"]["nodes"]
+    return _como_lista(data[scope_field]["projectV2"]["views"]["nodes"])
 
 
 def ensure_views(
@@ -1471,7 +1487,7 @@ def ensure_daily_standup_items(
             "number,title,url,body,state,labels",
         ]
     )
-    assert isinstance(existing_dailys, list)
+    existing_dailys = _como_lista(existing_dailys)
 
     existing_items_data = run_gh_json(
         [
@@ -1486,7 +1502,7 @@ def ensure_daily_standup_items(
             "json",
         ]
     )
-    assert isinstance(existing_items_data, dict)
+    existing_items_data = _como_dict(existing_items_data)
     items_by_url: dict[str, dict] = {}
     for item in existing_items_data.get("items", []):
         url = item.get("content", {}).get("url")
@@ -1585,7 +1601,7 @@ def ensure_daily_standup_items(
                     "json",
                 ]
             )
-            assert isinstance(added, dict)
+            added = _como_dict(added)
             item_id = added["id"]
             item_entry = {}
 

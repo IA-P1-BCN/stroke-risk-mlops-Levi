@@ -23,7 +23,8 @@ Nivel:
 ## Checklist GitHub Flow (pre-merge a `main`)
 
 - [ ] Rama creada desde `main` actualizado (`feat/`, `fix/`, `exp/`, `docs/`, `ci/`).
-- [ ] Linter y formato en verde (`ruff check .` y `ruff format --check .`).
-- [ ] Tests en verde (`pytest -v`).
+- [ ] Linter, formato y tipos en verde (`ruff check .`, `ruff format --check .` y `mypy`).
+- [ ] Tests en verde con cobertura ≥ 85 % (`pytest --cov`) y código nuevo con sus tests.
+- [ ] Sin avisos de seguridad (`bandit -c pyproject.toml -r src api scripts -ll`).
 - [ ] Sin datasets pesados (`data/*.csv`), artefactos locales (`mlruns/`) ni secretos (`.env`).
 - [ ] *(Si incluye experimento ML)* Métricas homogéneas registradas en MLflow y brecha train-val revisada (alerta si > 5 puntos; train-test solo en la evaluación final única).
