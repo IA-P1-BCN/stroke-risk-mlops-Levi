@@ -26,7 +26,15 @@ jobs:
             const { owner, repo } = context.repo;
             const now = new Date();
             const today = now.toISOString().slice(0, 10);
-            const deadline = new Date('2026-12-18T23:59:59Z');
+            const deadlineDate = '2026-12-17';
+            if (today > deadlineDate) {
+              core.summary
+                .addHeading(`Daily Stand-up — ${today}`)
+                .addRaw(`El sprint finalizó el ${deadlineDate}. No se crean tarjetas post-entrega.`)
+                .write();
+              return;
+            }
+            const deadline = new Date(`${deadlineDate}T23:59:59Z`);
             const msPerDay = 1000 * 60 * 60 * 24;
             const daysLeft = Math.max(0, Math.ceil((deadline - now) / msPerDay));
 
@@ -108,7 +116,7 @@ jobs:
                   `### Seguimiento Diario — ${today}`,
                   '',
                   'Tarjeta diaria creada automáticamente por `daily-standup.yml`.',
-                  '- **Meta final:** `2026-12-18`',
+                  '- **Meta final:** `2026-12-17`',
                   '- **Tablero:** Consulta las vistas *Daily Stand-ups* en GitHub Project #76.',
                 ].join('\n'),
               });
@@ -120,7 +128,7 @@ jobs:
               marker,
               `## Daily Stand-up — ${today}`,
               '',
-              `- **Cuenta atrás a la meta (2026-12-18):** **${daysLeft} días restantes**`,
+              `- **Cuenta atrás a la meta (2026-12-17):** **${daysLeft} días restantes**`,
               `- **Progreso global del backlog:** ${closedTasks.length} completadas / ${openTasks.length} pendientes`,
               '',
               '### Avance por Hito (Milestones)',
@@ -170,5 +178,5 @@ jobs:
 
             core.summary
               .addHeading(`Daily Stand-up — ${today}`)
-              .addRaw(`Issue de seguimiento: #${standupIssue.number} · Días restantes al 2026-12-18: ${daysLeft}`)
+              .addRaw(`Issue de seguimiento: #${standupIssue.number} · Días restantes al 2026-12-17: ${daysLeft}`)
               .write();

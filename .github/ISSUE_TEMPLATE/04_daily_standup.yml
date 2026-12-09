@@ -1,12 +1,12 @@
 name: Daily Stand-up
-description: Registrar una actualización diaria de progreso, foco del día y bloqueos (Meta 2026-12-18).
+description: Registrar una actualización diaria de progreso, foco del día y bloqueos (Meta 2026-12-17).
 title: "[Stand-up] YYYY-MM-DD — Resumen diario"
 labels: ["daily-standup", "docs"]
 body:
   - type: markdown
     attributes:
       value: |
-        Rutina diaria ágil del proyecto **Riesgo de Ictus (Meta final: 2026-12-18)**.
+        Rutina diaria ágil del proyecto **Riesgo de Ictus (Meta final: 2026-12-17)**.
         Las issues con etiqueta `daily-standup` quedan fuera del tablero Kanban para no ensuciar el backlog técnico.
 
   - type: input
@@ -25,9 +25,9 @@ body:
       options:
         - "Hito 1 (Meta: 2026-12-10)"
         - "Hito 2 (Meta: 2026-12-12)"
-        - "Hito 3 (Meta: 2026-12-14)"
-        - "Hito 4 (Meta: 2026-12-16)"
-        - "Hito 5 (Meta: 2026-12-18)"
+        - "Hito 3 (Meta: 2026-12-13)"
+        - "Hito 4 (Meta: 2026-12-15)"
+        - "Hito 5 (Meta: 2026-12-17)"
     validations:
       required: true
 
@@ -50,7 +50,7 @@ body:
   - type: textarea
     id: bloqueos
     attributes:
-      label: 3. Bloqueos / Riesgos respecto a la fecha límite (2026-12-18)
+      label: 3. Bloqueos / Riesgos respecto a la fecha límite (2026-12-17)
       value: "Sin bloqueos."
     validations:
       required: true

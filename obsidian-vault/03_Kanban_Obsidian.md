@@ -12,17 +12,17 @@ kanban-plugin: basic
 - [ ] **Hito 2 · 🟢 Esencial · 📅 2026-12-12:** Aplicar y justificar tratamiento del desbalance (`class_weight`, sobremuestreo en train o ajuste de umbral en validación) ([[01_ADR/ADR-001_Estrategia_Desbalance_5_Porciento|ADR-001]]) #hito-2 #esencial
 - [ ] **Hito 2 · 🟢 Esencial · 📅 2026-12-12:** Controlar overfitting en validación (curvas de pérdida, EarlyStopping, Dropout) y vigilar brecha >5 puntos #hito-2 #esencial
 - [ ] **Hito 2 · 🟡 Medio · 📅 2026-12-12:** Ajuste de hiperparámetros con Optuna / KerasTuner #hito-2 #medio
-- [ ] **Hito 3 · 🟢 Esencial · 📅 2026-12-14:** Registrar >= 5 experimentos en MLflow con parámetros, métricas homogéneas y paquete completo (modelo, preprocesado, config) ([[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003]]) #hito-3 #esencial
-- [ ] **Hito 3 · 🟢 Esencial · 📅 2026-12-14:** Documentar regla de selección y bitácora MLflow usando [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|la plantilla]] #hito-3 #esencial
-- [ ] **Hito 3 · 🟡 Medio · 📅 2026-12-14:** Trazabilidad de búsqueda de hiperparámetros en MLflow #hito-3 #medio
-- [ ] **Hito 4 · 🟢 Esencial · 📅 2026-12-16:** Implementar API FastAPI (`/health`, `/predict`) o app Streamlit en local consumiendo el paquete de `modelos/` #hito-4 #esencial
-- [ ] **Hito 4 · 🟡 Medio · 📅 2026-12-16:** Tests unitarios con `pytest` para preprocesado y endpoint `/predict` #hito-4 #medio
-- [ ] **Hito 4 · 🟠 Avanzado · 📅 2026-12-16:** Dockerizar la API FastAPI #hito-4 #avanzado
-- [ ] **Hito 4 · 🟠 Avanzado · 📅 2026-12-16:** Guardar en base de datos los datos introducidos y las predicciones #hito-4 #avanzado
-- [ ] **Hito 4 · 🟠 Avanzado · 📅 2026-12-16:** Desplegar el servicio en un servidor público (p. ej. Render) #hito-4 #avanzado
-- [ ] **Hito 5 · 🟢 Esencial · 📅 2026-12-18:** Evaluar test UNA sola vez y redactar informe de rendimiento (Recall, Precision, F1, AUC-ROC, matriz de confusión, importancia de variables y [[01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo|limitación clínica]]) #hito-5 #esencial
-- [ ] **Hito 5 · 🟢 Esencial · 📅 2026-12-18:** Completar `README.md` con regla de selección MLflow y revisión final del tablero Kanban #hito-5 #esencial
-- [ ] **Hito 5 · 🟢 Esencial · 📅 2026-12-18:** Presentación técnica y ensayo de demo en vivo (Meta final: 2026-12-18) #hito-5 #esencial
+- [ ] **Hito 3 · 🟢 Esencial · 📅 2026-12-13:** Registrar >= 5 experimentos en MLflow con parámetros, métricas homogéneas y paquete completo (modelo, preprocesado, config) ([[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003]]) #hito-3 #esencial
+- [ ] **Hito 3 · 🟢 Esencial · 📅 2026-12-13:** Documentar regla de selección y bitácora MLflow usando [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|la plantilla]] #hito-3 #esencial
+- [ ] **Hito 3 · 🟡 Medio · 📅 2026-12-13:** Trazabilidad de búsqueda de hiperparámetros en MLflow #hito-3 #medio
+- [ ] **Hito 4 · 🟢 Esencial · 📅 2026-12-15:** Implementar API FastAPI (`/health`, `/predict`) o app Streamlit en local consumiendo el paquete de `modelos/` #hito-4 #esencial
+- [ ] **Hito 4 · 🟡 Medio · 📅 2026-12-15:** Tests unitarios con `pytest` para preprocesado y endpoint `/predict` #hito-4 #medio
+- [ ] **Hito 4 · 🟠 Avanzado · 📅 2026-12-15:** Dockerizar la API FastAPI #hito-4 #avanzado
+- [ ] **Hito 4 · 🟠 Avanzado · 📅 2026-12-15:** Guardar en base de datos los datos introducidos y las predicciones #hito-4 #avanzado
+- [ ] **Hito 4 · 🟠 Avanzado · 📅 2026-12-15:** Desplegar el servicio en un servidor público (p. ej. Render) #hito-4 #avanzado
+- [ ] **Hito 5 · 🟢 Esencial · 📅 2026-12-17:** Evaluar test UNA sola vez y redactar informe de rendimiento (Recall, Precision, F1, AUC-ROC, matriz de confusión, importancia de variables y [[01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo|limitación clínica]]) #hito-5 #esencial
+- [ ] **Hito 5 · 🟢 Esencial · 📅 2026-12-17:** Completar `README.md` con regla de selección MLflow y revisión final del tablero Kanban #hito-5 #esencial
+- [ ] **Hito 5 · 🟢 Esencial · 📅 2026-12-17:** Presentación técnica y ensayo de demo en vivo (Meta final: 2026-12-17) #hito-5 #esencial
 
 
 ## En Progreso

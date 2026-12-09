@@ -65,24 +65,30 @@ echo "==> Creando Milestones..."
 ensure_milestone() {
   local title="$1"
   local description="$2"
+  local due_on="$3"
   local existing
   existing="$(gh api "repos/${REPO}/milestones?state=all" --jq ".[] | select(.title == \"${title}\") | .number" || true)"
   if [[ -z "$existing" ]]; then
     gh api "repos/${REPO}/milestones" \
       --method POST \
       -f title="$title" \
-      -f description="$description" >/dev/null
-    echo "  [OK] Milestone creado: $title"
+      -f description="$description" \
+      -f due_on="$due_on" >/dev/null
+    echo "  [OK] Milestone creado (${due_on:0:10}): $title"
   else
-    echo "  [SKIP] Milestone ya existe (#${existing}): $title"
+    gh api "repos/${REPO}/milestones/${existing}" \
+      --method PATCH \
+      -f description="$description" \
+      -f due_on="$due_on" >/dev/null
+    echo "  [OK] Milestone actualizado (#${existing}, ${due_on:0:10}): $title"
   fi
 }
 
-ensure_milestone "Hito 1: Repositorio, Kanban, EDA y Baseline" "Configuración del repositorio, tablero Kanban, EDA corto y baseline con scikit-learn."
-ensure_milestone "Hito 2: Red Neuronal Keras y Comparativa" "Primera red neuronal densa con Keras, tratamiento del desbalance, control de overfitting y comparativa con el baseline."
-ensure_milestone "Hito 3: Experimentos en MLflow" "Registro de al menos 5 experimentos en MLflow con parámetros, métricas consistentes y empaquetado del modelo."
-ensure_milestone "Hito 4: API FastAPI o App Streamlit" "Exposición del modelo en API FastAPI o app Streamlit, tests unitarios y despliegue avanzado."
-ensure_milestone "Hito 5: README, Informe y Demo" "Informe de rendimiento completo, README final, tablero actualizado y ensayo de demo."
+ensure_milestone "Hito 1: Repositorio, Kanban, EDA y Baseline" "Configuración del repositorio, tablero Kanban, EDA corto y baseline con scikit-learn." "2026-12-10T23:59:59Z"
+ensure_milestone "Hito 2: Red Neuronal Keras y Comparativa" "Primera red neuronal densa con Keras, tratamiento del desbalance, control de overfitting y comparativa con el baseline." "2026-12-12T23:59:59Z"
+ensure_milestone "Hito 3: Experimentos en MLflow" "Registro de al menos 5 experimentos en MLflow con parámetros, métricas consistentes y empaquetado del modelo." "2026-12-13T23:59:59Z"
+ensure_milestone "Hito 4: API FastAPI o App Streamlit" "Exposición del modelo en API FastAPI o app Streamlit, tests unitarios y despliegue avanzado." "2026-12-15T23:59:59Z"
+ensure_milestone "Hito 5: README, Informe y Demo" "Informe de rendimiento completo, README final, tablero actualizado y ensayo de demo." "2026-12-17T23:59:59Z"
 
 # ------------------------------------------------------------------------------
 # 3. Poblar Issues del backlog (5 Hitos x 3 Niveles)

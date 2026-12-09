@@ -60,8 +60,21 @@ La rama `main` cuenta con protección activa compatible con desarrollo individua
 
 ---
 
-## Rutina Ágil y Fecha Límite (`2026-12-18`)
+## Rutina Ágil de Trabajo y Fecha Límite (`2026-12-17`)
 
-- **Daily Stand-ups:** El workflow `.github/workflows/daily-standup.yml` genera cada día a las `08:00 UTC` (`09:00 CET`) un resumen de avance y cuenta atrás hacia el **18 de diciembre de 2026** (también disponible mediante la plantilla `04_daily_standup.yml` y en `obsidian-vault/04_Daily_Standups/`).
-- **Historias de usuario y hitos:** Toda issue técnica debe incluir historia de usuario (`Como / Quiero / Para`) y quedar asociada a uno de los 5 Milestones (`2026-12-10` → `2026-12-18`).
-- **Trazabilidad en Pull Requests:** Incluye siempre `Closes #<N>` en la descripción de la PR para vincularla con la Issue, disparar el comentario automático de trazabilidad ágil (`pr-agile-sync`) y mover la tarjeta a `Done` al fusionar.
+El proyecto sigue un sprint de **10 días (`2026-12-08` → `2026-12-17`)** regulado por [ADR-006](obsidian-vault/01_ADR/ADR-006_Ajuste_Calendario_y_Rutinas_Entrega_2026-12-17.md):
+
+1. **Apertura diaria (`09:00 CET` / `08:00 UTC`, 10–15 min):**
+   - Revisar el resumen generado por `.github/workflows/daily-standup.yml` y la cuenta atrás hacia el **17 de diciembre de 2026**.
+   - Registrar el avance en `obsidian-vault/04_Daily_Standups/` (o mediante la plantilla `04_daily_standup.yml`) y mover la tarjeta activa a `In Progress` en GitHub Project `#76` y `obsidian-vault/03_Kanban_Obsidian.md`.
+2. **Ejecución atómica (GitHub Flow):**
+   - Cada issue se trabaja en una rama corta desde `main` con validaciones locales previas (`ruff check .`, `ruff format --check .`, `pytest -v`), controlando que la brecha `train - val <= 5` puntos en experimentos ML.
+3. **Cierre diario y trazabilidad en Pull Requests:**
+   - Incluir siempre `Closes #<N>` en la PR para vincularla al Milestone correspondiente, disparar `pr-agile-sync` y mover la tarjeta a `Done` tras el squash merge en verde.
+
+### Calendario de Hitos y Puertas de Control (*Gates*)
+- **Hito 1 (`2026-12-10`):** Repositorio, Kanban, EDA corto y Baseline `scikit-learn`.
+- **Hito 2 (`2026-12-12`):** Red neuronal densa en Keras, desbalance y control de overfitting (*Gate 1: modelo regularizado*).
+- **Hito 3 (`2026-12-13`):** Experimentos en MLflow (≥ 5 runs), regla de selección y evaluación única en test.
+- **Hito 4 (`2026-12-15`):** API FastAPI (`/health`, `/predict`) + tests `pytest` (*Gate 2: 100 % código 🟢 Esencial y 🟡 Medio cerrado el `2026-12-14`*) y timebox de 1 día para 🟠 Avanzado: Docker, BD y Render (*Gate 3: `2026-12-15`*).
+- **Hito 5 (`2026-12-17`):** Verificación end-to-end, informe de rendimiento y `README.md` cerrados en ***Code & Model Freeze*** el **`2026-12-16 23:59`** (*Gate 4*), reservando el **`2026-12-17`** para auditoría final del Kanban, presentación técnica y ensayo de demo en vivo.

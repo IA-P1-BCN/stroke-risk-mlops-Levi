@@ -2,8 +2,8 @@
 tipo: daily-standup
 fecha: 2026-12-08
 hito: "Hito 1"
-dias_restantes: 10
-meta_final: 2026-12-18
+dias_restantes: 9
+meta_final: 2026-12-17
 tags: [daily-standup, agile, hito-1]
 ---
 
@@ -11,10 +11,10 @@ tags: [daily-standup, agile, hito-1]
 
 ← Volver al [[00_MOC_Proyecto_Ictus|MOC Proyecto Ictus]] · [[03_Kanban_Obsidian|Tablero Kanban]]
 
-- **Meta global del proyecto:** `2026-12-18` (**10 días restantes**)
+- **Meta global del proyecto:** `2026-12-17` (**9 días restantes** — *replanificado en [[01_ADR/ADR-006_Ajuste_Calendario_y_Rutinas_Entrega_2026-12-17|ADR-006]]*)
 - **Hito activo:** Hito 1 — Repositorio, Kanban, EDA y Baseline (Fecha límite: `2026-12-10`)
 
-## 1. Qué completé ayer / hoy (Día 1)
+## 1. Qué completé ayer / hoy (Día 01/10)
 - Inicializada la bóveda Obsidian (`obsidian-vault/`) con MOC, ADRs (`ADR-001` a `ADR-005`), bitácora MLflow y Kanban.
 - Corregido `cd.yml` y endurecido `ci.yml` (`ruff`, `pytest`, validación YAML y enlaces Obsidian).
 - Protegida la rama `main` (`enforce_admins: true`, historial lineal, CI obligatorio y `delete_branch_on_merge: true`).

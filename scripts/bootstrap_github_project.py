@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -12,21 +13,30 @@ REPO = "IA-P1-BCN/stroke-risk-mlops-Levi"
 REPO_NAME = "stroke-risk-mlops-Levi"
 ORG_OWNER = "IA-P1-BCN"
 PROJECT_TITLE = "Stroke Risk MLOps — Levi"
-PROJECT_DEADLINE = "2026-12-18"
+PROJECT_DEADLINE = "2026-12-17"
 PROJECT_DESCRIPTION = (
     "Tablero Kanban MLOps — Clasificación de Riesgo de Ictus "
-    "(5 Hitos · Niveles 🟢/🟡/🟠 · Meta: 2026-12-18)"
+    "(5 Hitos · Niveles 🟢/🟡/🟠 · Meta: 2026-12-17)"
 )
-PROJECT_README = """# Stroke Risk MLOps — Levi (Meta: 2026-12-18)
+PROJECT_README = """# Stroke Risk MLOps — Levi (Meta: 2026-12-17)
 
-Tablero Kanban ágil alineado con `docs/briefing_ictus_alumnos.md` y GitHub Flow.
+Tablero Kanban ágil alineado con `docs/briefing_ictus_alumnos.md`, `CONTRIBUTING.md` y `ADR-006`.
 
 ## Calendario de Hitos (Milestones)
 - **Hito 1 (2026-12-10):** Repositorio, Kanban, EDA corto y Baseline `scikit-learn`
 - **Hito 2 (2026-12-12):** Primera red neuronal densa en Keras y control de desbalance/overfitting
-- **Hito 3 (2026-12-14):** Experimentos registrados en MLflow (≥ 5 runs) y regla de selección
-- **Hito 4 (2026-12-16):** API FastAPI (`/health`, `/predict`) o app Streamlit + tests y Docker
-- **Hito 5 (2026-12-18):** README completo, informe de rendimiento en test y demo en vivo
+- **Hito 3 (2026-12-13):** Experimentos en MLflow (≥ 5 runs), regla de selección y test único
+- **Hito 4 (2026-12-15):** API FastAPI (`/health`, `/predict`) + tests `pytest` + Docker/BD/Render
+- **Hito 5 (2026-12-17):** README completo, informe de rendimiento en test, Kanban y demo en vivo
+
+## Rutina diaria y Puertas de Control (Sprint de 10 días)
+1. **Apertura (`09:00 CET`):** Revisar `daily-standup.yml`, actualizar la nota en
+   `obsidian-vault/04_Daily_Standups/` y mover la tarjeta activa a `In Progress`.
+2. **Ejecución (GitHub Flow):** 1 Issue = 1 rama corta con `ruff check .`,
+   `ruff format --check .`, `pytest -v` y PR con `Closes #N`.
+3. **Gates:** `12-12` regularización Keras · `12-14` cierre 100 % código 🟢 Esencial y
+   🟡 Medio · `12-15` timebox 🟠 Avanzado · `12-16 23:59` *Code & Model Freeze* ·
+   `12-17` auditoría Kanban, presentación y demo.
 
 ## Columnas del flujo Kanban
 `To Do` → `In Progress` (PR draft / activo) → `In Review` (PR lista) → `Done` (merge a `main`).
@@ -65,18 +75,18 @@ MILESTONES: tuple[tuple[str, str, str], ...] = (
         "Hito 3: Experimentos en MLflow",
         "Registro de al menos 5 experimentos en MLflow con parámetros, "
         "métricas consistentes y empaquetado del modelo.",
-        "2026-12-14T23:59:59Z",
+        "2026-12-13T23:59:59Z",
     ),
     (
         "Hito 4: API FastAPI o App Streamlit",
         "Exposición del modelo en API FastAPI o app Streamlit, "
         "tests unitarios y despliegue avanzado.",
-        "2026-12-16T23:59:59Z",
+        "2026-12-15T23:59:59Z",
     ),
     (
         "Hito 5: README, Informe y Demo",
         "Informe de rendimiento completo, README final, tablero actualizado y ensayo de demo.",
-        "2026-12-18T23:59:59Z",
+        "2026-12-17T23:59:59Z",
     ),
 )
 
@@ -156,7 +166,7 @@ LEGACY_STANDUP_TITLE = "[Daily Stand-up] Registro Diario — Proyecto Ictus (Met
 
 @dataclass(frozen=True)
 class DailyPlanEntry:
-    """Representa la planificación diaria de un día desde 2026-12-08 hasta 2026-12-18."""
+    """Representa la planificación diaria de un día desde 2026-12-08 hasta 2026-12-17."""
 
     day_num: str
     date: str
@@ -176,7 +186,7 @@ DAILY_PLAN: tuple[DailyPlanEntry, ...] = (
     DailyPlanEntry(
         day_num="01",
         date="2026-12-08",
-        title="[Daily 01/11][2026-12-08] Hito 1 — Infraestructura, Obsidian, CI/CD y Project #76",
+        title="[Daily 01/10][2026-12-08] Hito 1 — Infraestructura, Obsidian, CI/CD y Project #76",
         milestone=MILESTONES[0][0],
         hito="Hito 1",
         nivel="🟢 Esencial",
@@ -197,27 +207,32 @@ DAILY_PLAN: tuple[DailyPlanEntry, ...] = (
     DailyPlanEntry(
         day_num="02",
         date="2026-12-09",
-        title="[Daily 02/11][2026-12-09] Hito 1 — Stroke Dataset, EDA corto y src/preprocesado.py",  # noqa: E501
+        title=(
+            "[Daily 02/10][2026-12-09] Hito 1 — Stroke Dataset, EDA corto, "
+            "src/preprocesado.py y ajuste 12-17"
+        ),
         milestone=MILESTONES[0][0],
         hito="Hito 1",
         nivel="🟢 Esencial",
         labels=("daily-standup", "hito-1", "nivel-esencial", "docs"),
-        initial_status="To Do",
-        closed=False,
+        initial_status="Done",
+        closed=True,
         linked_issues="#2, #3",
         focus=(
             "Descargar el Stroke Dataset en `data/` (ignorado en Git), ejecutar el EDA corto "
-            "en `notebooks/01_eda_y_modelos.ipynb` y construir `src/preprocesado.py`."
+            "en `notebooks/01_eda_y_modelos.ipynb`, construir `src/preprocesado.py` y reescribir "
+            "las rutinas de trabajo para entregar el 2026-12-17 (`ADR-006`)."
         ),
         deliverables=(
-            "- Análisis del target (~5 % positivos), nulos (`bmi`) y variables clave\n"
-            "- Módulo `src/preprocesado.py` reproducible y sin data leakage"
+            "- Análisis del target (4.98 % positivos), nulos implícitos y variables clave\n"
+            "- Módulo `src/preprocesado.py` reproducible con tests `pytest` en verde\n"
+            "- Rutinas, backlog, Obsidian y Project #76 sincronizados a la entrega `2026-12-17`"
         ),
     ),
     DailyPlanEntry(
         day_num="03",
         date="2026-12-10",
-        title="[Daily 03/11][2026-12-10] Hito 1 — Baseline scikit-learn y validación cruzada",
+        title="[Daily 03/10][2026-12-10] Hito 1 — Baseline scikit-learn y validación cruzada",
         milestone=MILESTONES[0][0],
         hito="Hito 1",
         nivel="🟡 Medio",
@@ -237,7 +252,7 @@ DAILY_PLAN: tuple[DailyPlanEntry, ...] = (
     DailyPlanEntry(
         day_num="04",
         date="2026-12-11",
-        title="[Daily 04/11][2026-12-11] Hito 2 — Red neuronal Keras y tratamiento de desbalance",  # noqa: E501
+        title="[Daily 04/10][2026-12-11] Hito 2 — Red neuronal Keras y tratamiento de desbalance",  # noqa: E501
         milestone=MILESTONES[1][0],
         hito="Hito 2",
         nivel="🟢 Esencial",
@@ -257,7 +272,10 @@ DAILY_PLAN: tuple[DailyPlanEntry, ...] = (
     DailyPlanEntry(
         day_num="05",
         date="2026-12-12",
-        title="[Daily 05/11][2026-12-12] Hito 2 — Control de overfitting y tuning Optuna/KerasTuner",  # noqa: E501
+        title=(
+            "[Daily 05/10][2026-12-12] Hito 2 — Control de overfitting y tuning "
+            "Optuna/KerasTuner (Gate 1)"
+        ),
         milestone=MILESTONES[1][0],
         hito="Hito 2",
         nivel="🟡 Medio",
@@ -267,7 +285,7 @@ DAILY_PLAN: tuple[DailyPlanEntry, ...] = (
         linked_issues="#8, #9",
         focus=(
             "Regularizar la red (`EarlyStopping`, `Dropout`, L2) vigilando la brecha "
-            "train-test <= 5 puntos y ejecutar búsqueda de hiperparámetros."
+            "train-val <= 5 puntos y ejecutar búsqueda de hiperparámetros (Gate 1)."
         ),
         deliverables=(
             "- Curvas de pérdida train/val y control de brecha <= 5 pts\n"
@@ -277,47 +295,35 @@ DAILY_PLAN: tuple[DailyPlanEntry, ...] = (
     DailyPlanEntry(
         day_num="06",
         date="2026-12-13",
-        title="[Daily 06/11][2026-12-13] Hito 3 — src/train.py y >=5 experimentos en MLflow",
+        title=(
+            "[Daily 06/10][2026-12-13] Hito 3 — src/train.py, >=5 runs MLflow, "
+            "selección y test único"
+        ),
         milestone=MILESTONES[2][0],
         hito="Hito 3",
         nivel="🟢 Esencial",
         labels=("daily-standup", "hito-3", "nivel-esencial", "docs"),
         initial_status="To Do",
         closed=False,
-        linked_issues="#10",
+        linked_issues="#10, #11, #12",
         focus=(
             "Implementar `src/train.py` para registrar al menos 5 experimentos homogéneos "
-            "en MLflow y guardar el paquete completo en `modelos/`."
+            "en MLflow (incluyendo trazabilidad de tuning), fijar la regla de selección sobre "
+            "validación, guardar el paquete en `modelos/` y ejecutar la evaluación única en test."
         ),
         deliverables=(
             "- >= 5 runs en MLflow con parámetros, Recall/Precisión/F1/AUC-ROC consistentes\n"
-            "- Paquete serializado (modelo + preprocesado + configuración/umbral)"
+            "- Paquete serializado en `modelos/` (modelo + preprocesado + configuración/umbral)\n"
+            "- Regla de selección documentada y métricas finales únicas en test sin data snooping"
         ),
     ),
     DailyPlanEntry(
         day_num="07",
         date="2026-12-14",
-        title="[Daily 07/11][2026-12-14] Hito 3 — Trazabilidad MLflow, selección y test único",
-        milestone=MILESTONES[2][0],
-        hito="Hito 3",
-        nivel="🟡 Medio",
-        labels=("daily-standup", "hito-3", "nivel-medio", "docs"),
-        initial_status="To Do",
-        closed=False,
-        linked_issues="#11, #12",
-        focus=(
-            "Registrar los runs de búsqueda de hiperparámetros en MLflow, fijar la regla de "
-            "selección sobre validación y ejecutar la evaluación única en test."
+        title=(
+            "[Daily 07/10][2026-12-14] Hito 4 — API FastAPI (/health, /predict) y tests "
+            "pytest (Gate 2)"
         ),
-        deliverables=(
-            "- Regla objetiva de selección documentada y bitácora MLflow en Obsidian\n"
-            "- Métricas finales únicas en test registradas sin fuga de información"
-        ),
-    ),
-    DailyPlanEntry(
-        day_num="08",
-        date="2026-12-15",
-        title="[Daily 08/11][2026-12-15] Hito 4 — API FastAPI (/health, /predict) y tests pytest",  # noqa: E501
         milestone=MILESTONES[3][0],
         hito="Hito 4",
         nivel="🟡 Medio",
@@ -327,7 +333,8 @@ DAILY_PLAN: tuple[DailyPlanEntry, ...] = (
         linked_issues="#13, #14",
         focus=(
             "Desarrollar `api/app.py` con FastAPI (`/health` y `/predict`) cargando el paquete "
-            "de `modelos/` y ampliar `tests/` con tests unitarios de preprocesado y endpoint."
+            "de `modelos/` y ampliar `tests/` con tests unitarios. Gate 2: cerrar 100 % del "
+            "código 🟢 Esencial y 🟡 Medio en `main`."
         ),
         deliverables=(
             "- API FastAPI operativa en local validando entradas de pacientes\n"
@@ -335,9 +342,12 @@ DAILY_PLAN: tuple[DailyPlanEntry, ...] = (
         ),
     ),
     DailyPlanEntry(
-        day_num="09",
-        date="2026-12-16",
-        title="[Daily 09/11][2026-12-16] Hito 4 — Docker, persistencia en BD y deploy en Render",  # noqa: E501
+        day_num="08",
+        date="2026-12-15",
+        title=(
+            "[Daily 08/10][2026-12-15] Hito 4 — Docker, persistencia en BD y deploy en "
+            "Render (Gate 3)"
+        ),
         milestone=MILESTONES[3][0],
         hito="Hito 4",
         nivel="🟠 Avanzado",
@@ -346,7 +356,7 @@ DAILY_PLAN: tuple[DailyPlanEntry, ...] = (
         closed=False,
         linked_issues="#15, #16, #17",
         focus=(
-            "Crear `Dockerfile` para activar la validación Docker de `cd.yml`, persistir "
+            "Timebox de 1 día (Gate 3) para crear `Dockerfile` validado por `cd.yml`, persistir "
             "entradas y predicciones en base de datos y desplegar la API en Render."
         ),
         deliverables=(
@@ -355,29 +365,37 @@ DAILY_PLAN: tuple[DailyPlanEntry, ...] = (
         ),
     ),
     DailyPlanEntry(
-        day_num="10",
-        date="2026-12-17",
-        title="[Daily 10/11][2026-12-17] Hito 5 — Verificación deploy e informe de rendimiento",  # noqa: E501
+        day_num="09",
+        date="2026-12-16",
+        title=(
+            "[Daily 09/10][2026-12-16] Hito 5 — Verificación deploy, informe en test y "
+            "README (Freeze)"
+        ),
         milestone=MILESTONES[4][0],
         hito="Hito 5",
         nivel="🟢 Esencial",
         labels=("daily-standup", "hito-5", "nivel-esencial", "docs"),
         initial_status="To Do",
         closed=False,
-        linked_issues="#18",
+        linked_issues="#18, #19",
         focus=(
-            "Validar end-to-end el servicio desplegado en Render y redactar el informe de "
-            "rendimiento en test (matriz de confusión, importancia de variables, brecha)."
+            "Validar end-to-end el servicio en Render, redactar el informe de rendimiento en test "
+            "(matriz de confusión, importancia de variables, brecha) y completar `README.md` "
+            "antes del Code & Model Freeze (Gate 4, 23:59)."
         ),
         deliverables=(
-            "- Pruebas reales contra la URL pública en Render\n"
-            "- Informe completo de métricas, variables influyentes y limitación clínica"
+            "- Pruebas reales contra la URL pública en Render (o fallback local verificado)\n"
+            "- Informe completo de métricas, variables influyentes y limitación clínica\n"
+            "- `README.md` final con arquitectura, regla de selección MLflow y reproducibilidad"
         ),
     ),
     DailyPlanEntry(
-        day_num="11",
-        date="2026-12-18",
-        title="[Daily 11/11][2026-12-18] Hito 5 — README final, Kanban y ensayo de demo (Entrega)",  # noqa: E501
+        day_num="10",
+        date="2026-12-17",
+        title=(
+            "[Daily 10/10][2026-12-17] Hito 5 — Auditoría Kanban, presentación y demo "
+            "(Entrega Oficial)"
+        ),
         milestone=MILESTONES[4][0],
         hito="Hito 5",
         nivel="🟢 Esencial",
@@ -386,12 +404,12 @@ DAILY_PLAN: tuple[DailyPlanEntry, ...] = (
         closed=False,
         linked_issues="#19, #20",
         focus=(
-            "Completar `README.md`, verificar todas las tareas en `Done` en Project #76 y "
-            "Obsidian, y ensayar la presentación técnica con demo en vivo."
+            "Verificar todas las tareas en `Done` en GitHub Project #76 y Obsidian, cerrar la "
+            "presentación técnica y ensayar la demo en vivo sin fallos antes de la entrega."
         ),
         deliverables=(
-            "- `README.md` final con arquitectura, MLflow y resultados\n"
-            "- Demo en vivo ensayada sin fallos y entrega lista antes de cierre del día"
+            "- Tablero Kanban 100 % sincronizado y en `Done`\n"
+            "- Presentación técnica y demo en vivo ensayada; entrega oficial completada"
         ),
     ),
 )
@@ -399,8 +417,9 @@ DAILY_PLAN: tuple[DailyPlanEntry, ...] = (
 
 def format_daily_body(entry: DailyPlanEntry) -> str:
     """Construye el cuerpo detallado de una tarjeta diaria del plan hasta la entrega."""
+    total_days = len(DAILY_PLAN)
     return (
-        f"### Planificación Diaria — Día {entry.day_num}/11 ({entry.date})\n"
+        f"### Planificación Diaria — Día {entry.day_num}/{total_days} ({entry.date})\n"
         f"- **Hito:** {entry.milestone}\n"
         f"- **Nivel predominante:** {entry.nivel}\n"
         f"- **Tareas del backlog asociadas:** {entry.linked_issues}\n"
@@ -640,7 +659,7 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-3", "nivel-esencial", "ml-experiment"),
         hito="Hito 3",
         nivel="🟢 Esencial",
-        due_date="2026-12-14",
+        due_date="2026-12-13",
         initial_status="To Do",
         user_story=(
             "Como responsable de MLOps, quiero registrar al menos 5 ejecuciones reproducibles en "
@@ -664,7 +683,7 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-3", "nivel-esencial", "ml-experiment", "docs"),
         hito="Hito 3",
         nivel="🟢 Esencial",
-        due_date="2026-12-14",
+        due_date="2026-12-13",
         initial_status="To Do",
         user_story=(
             "Como revisor técnico del proyecto, quiero una regla explícita de selección sobre "
@@ -687,7 +706,7 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-3", "nivel-medio", "ml-experiment"),
         hito="Hito 3",
         nivel="🟡 Medio",
-        due_date="2026-12-14",
+        due_date="2026-12-13",
         initial_status="To Do",
         user_story=(
             "Como responsable de MLOps, quiero anidar los trials de Optuna/KerasTuner como "
@@ -711,7 +730,7 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-4", "nivel-esencial", "api"),
         hito="Hito 4",
         nivel="🟢 Esencial",
-        due_date="2026-12-16",
+        due_date="2026-12-15",
         initial_status="To Do",
         user_story=(
             "Como personal clínico del Hospital F5, quiero introducir los datos de un paciente "
@@ -734,7 +753,7 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-4", "nivel-medio", "api", "infra"),
         hito="Hito 4",
         nivel="🟡 Medio",
-        due_date="2026-12-16",
+        due_date="2026-12-15",
         initial_status="To Do",
         user_story=(
             "Como desarrollador, quiero tests automatizados en `pytest` para el preprocesado y "
@@ -755,7 +774,7 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-4", "nivel-avanzado", "infra", "api"),
         hito="Hito 4",
         nivel="🟠 Avanzado",
-        due_date="2026-12-16",
+        due_date="2026-12-15",
         initial_status="To Do",
         user_story=(
             "Como ingeniero DevOps, quiero empaquetar la API FastAPI en un contenedor Docker "
@@ -775,7 +794,7 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-4", "nivel-avanzado", "api", "infra"),
         hito="Hito 4",
         nivel="🟠 Avanzado",
-        due_date="2026-12-16",
+        due_date="2026-12-15",
         initial_status="To Do",
         user_story=(
             "Como responsable de auditoría clínica, quiero almacenar cada entrada y predicción "
@@ -795,7 +814,7 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-4", "nivel-avanzado", "infra", "api"),
         hito="Hito 4",
         nivel="🟠 Avanzado",
-        due_date="2026-12-16",
+        due_date="2026-12-15",
         initial_status="To Do",
         user_story=(
             "Como usuario de la demo, quiero acceder a la API desplegada en un servidor "
@@ -816,7 +835,7 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-5", "nivel-esencial", "docs"),
         hito="Hito 5",
         nivel="🟢 Esencial",
-        due_date="2026-12-18",
+        due_date="2026-12-17",
         initial_status="To Do",
         user_story=(
             "Como dirección médica del Hospital F5, quiero un informe con métricas en test, "
@@ -838,11 +857,11 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-5", "nivel-esencial", "docs"),
         hito="Hito 5",
         nivel="🟢 Esencial",
-        due_date="2026-12-18",
+        due_date="2026-12-17",
         initial_status="To Do",
         user_story=(
             "Como evaluador externo, quiero un `README.md` claro y reproducible junto con el "
-            "tablero Kanban al día antes del 18 de diciembre de 2026, para replicar todo el "
+            "tablero Kanban al día antes del 17 de diciembre de 2026, para replicar todo el "
             "proyecto sin fricción."
         ),
         body=(
@@ -861,11 +880,11 @@ ISSUES: tuple[BacklogIssue, ...] = (
         labels=("hito-5", "nivel-esencial", "docs"),
         hito="Hito 5",
         nivel="🟢 Esencial",
-        due_date="2026-12-18",
+        due_date="2026-12-17",
         initial_status="To Do",
         user_story=(
             "Como ponente del proyecto, quiero ensayar la presentación técnica y la demo de "
-            "extremo a extremo antes del 18 de diciembre de 2026, para defender las decisiones "
+            "extremo a extremo antes del 17 de diciembre de 2026, para defender las decisiones "
             "de modelado y MLOps con seguridad."
         ),
         body=(
@@ -1433,7 +1452,7 @@ def ensure_daily_standup_items(
     project_id: str,
     fields: dict[str, dict],
 ) -> None:
-    """Crea o actualiza las 11 tarjetas de Daily Stand-up (2026-12-08 a 2026-12-18)."""
+    """Crea o actualiza las 10 tarjetas de Daily Stand-up (2026-12-08 a 2026-12-17)."""
     existing_dailys = run_gh_json(
         [
             "issue",
@@ -1447,7 +1466,7 @@ def ensure_daily_standup_items(
             "--limit",
             "200",
             "--json",
-            "number,title,url,body,state",
+            "number,title,url,body,state,labels",
         ]
     )
     assert isinstance(existing_dailys, list)
@@ -1476,6 +1495,9 @@ def ensure_daily_standup_items(
         (item for item in existing_dailys if item["title"] == LEGACY_STANDUP_TITLE),
         None,
     )
+
+    total_days = len(DAILY_PLAN)
+    planned_dates = {entry.date for entry in DAILY_PLAN}
 
     for index, entry in enumerate(DAILY_PLAN):
         formatted_body = format_daily_body(entry)
@@ -1514,27 +1536,39 @@ def ensure_daily_standup_items(
         else:
             issue_url = matched["url"]
             issue_num = int(matched["number"])
+            current_labels = {lbl["name"] for lbl in matched.get("labels", [])}
+            desired_labels = set(entry.labels)
+            obsolete_labels = sorted(
+                lbl
+                for lbl in current_labels - desired_labels
+                if lbl.startswith(("hito-", "nivel-"))
+            )
+            missing_labels = sorted(desired_labels - current_labels)
             needs_edit = (
-                matched["title"] != entry.title or matched.get("body", "").strip() != formatted_body
+                matched["title"] != entry.title
+                or matched.get("body", "").strip() != formatted_body
+                or bool(obsolete_labels)
+                or bool(missing_labels)
             )
             if needs_edit:
-                run_gh(
-                    [
-                        "issue",
-                        "edit",
-                        str(issue_num),
-                        "--repo",
-                        REPO,
-                        "--title",
-                        entry.title,
-                        "--milestone",
-                        entry.milestone,
-                        "--add-label",
-                        ",".join(entry.labels),
-                        "--body",
-                        formatted_body,
-                    ]
-                )
+                edit_cmd = [
+                    "issue",
+                    "edit",
+                    str(issue_num),
+                    "--repo",
+                    REPO,
+                    "--title",
+                    entry.title,
+                    "--milestone",
+                    entry.milestone,
+                    "--body",
+                    formatted_body,
+                ]
+                if missing_labels:
+                    edit_cmd.extend(["--add-label", ",".join(missing_labels)])
+                if obsolete_labels:
+                    edit_cmd.extend(["--remove-label", ",".join(obsolete_labels)])
+                run_gh(edit_cmd)
                 print(f"[OK] Daily #{issue_num} actualizada ({entry.date}).")
             if entry.closed and matched.get("state") != "CLOSED":
                 run_gh(["issue", "close", str(issue_num), "--repo", REPO])
@@ -1572,9 +1606,61 @@ def ensure_daily_standup_items(
         if item_entry.get("fecha límite") != entry.date:
             set_date_field(item_id, project_id, fields["Fecha límite"], entry.date)
         print(
-            f"[OK] Daily {entry.day_num}/11 ({entry.date}) sincronizada en "
+            f"[OK] Daily {entry.day_num}/{total_days} ({entry.date}) sincronizada en "
             f"Project #{project_number}."
         )
+
+    for item in existing_dailys:
+        date_match = re.search(r"\[(20\d{2}-\d{2}-\d{2})\]", item["title"])
+        if not date_match:
+            continue
+        item_date = date_match.group(1)
+        if item_date > PROJECT_DEADLINE and item_date not in planned_dates:
+            issue_num = int(item["number"])
+            if item.get("state") != "CLOSED":
+                run_gh(
+                    [
+                        "issue",
+                        "comment",
+                        str(issue_num),
+                        "--repo",
+                        REPO,
+                        "--body",
+                        (
+                            f"Tarjeta fuera de ventana tras adelantar la entrega final a "
+                            f"`{PROJECT_DEADLINE}` (ADR-006)."
+                        ),
+                    ]
+                )
+                run_gh(
+                    [
+                        "issue",
+                        "close",
+                        str(issue_num),
+                        "--repo",
+                        REPO,
+                        "--reason",
+                        "not planned",
+                    ]
+                )
+                print(f"[OK] Daily obsoleta #{issue_num} ({item_date}) cerrada.")
+            board_item = items_by_url.get(item["url"])
+            if board_item:
+                run_gh(
+                    [
+                        "project",
+                        "item-delete",
+                        str(project_number),
+                        "--owner",
+                        owner,
+                        "--id",
+                        board_item["id"],
+                    ]
+                )
+                print(
+                    f"[OK] Daily obsoleta #{issue_num} ({item_date}) retirada de "
+                    f"Project #{project_number}."
+                )
 
 
 def sync_views_only() -> int:
