@@ -36,6 +36,6 @@ tags: [daily-standup, agile, hito-1]
 - PR `#38` (`docs/daily-2026-12-09`, `Closes #25`) — fusionada en `main`.
 - PR `#39` (`docs/ajuste-entrega-2026-12-17`) — fusionada: replanificación a `2026-12-17` ([[01_ADR/ADR-006_Ajuste_Calendario_y_Rutinas_Entrega_2026-12-17|ADR-006]]).
 - PR `#40` (`fix/auditoria-config-ci-cd`) — fusionada: correcciones de la auditoría (CI/CD, dependencias, seguimiento y README).
-- PR `#41` (`fix/eliminar-referencias-2026-12-18`) — fusionada: eliminadas las referencias a la fecha de entrega anterior.
+- PR `#41` — fusionada: eliminadas las referencias a la fecha de entrega anterior (la única fecha de entrega vigente es `2026-12-17`).
 - Ramas fusionadas borradas en local y remoto; `main` sincronizado.
 - Revisión de coherencia: dependencias de Hitos 2–4 fijadas en `requirements.txt` y momento de la evaluación única en test unificado (Hito 3, `#11`; informe en Hito 5, `#18`) en README, MOC, Kanban y [[01_ADR/ADR-002_Eleccion_Metricas_Recall_AUC|ADR-002]].
