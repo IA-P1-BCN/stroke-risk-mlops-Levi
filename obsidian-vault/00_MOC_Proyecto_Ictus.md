@@ -9,7 +9,7 @@ tags: [moc, ictus, mlops, indice]
 
 > [!NOTE]
 > **Fuente de verdad del proyecto:** [Briefing oficial para alumnos](../docs/briefing_ictus_alumnos.md).  
-> **Fecha límite global:** **18 de diciembre de 2026 (`2026-12-18`)**.  
+> **Fecha límite global:** **17 de diciembre de 2026 (`2026-12-17`)** *(replanificada según [[01_ADR/ADR-006_Ajuste_Calendario_y_Rutinas_Entrega_2026-12-17|ADR-006]])*.  
 > **Regla de entrega:** El **🟢 Nivel esencial es obligatorio** y tiene prioridad absoluta; los niveles **🟡 Medio** y **🟠 Avanzado** solo suman una vez completado el esencial.
 
 ---
@@ -17,7 +17,7 @@ tags: [moc, ictus, mlops, indice]
 ## 🗺️ Navegación rápida de la bóveda
 
 - 📋 **Tablero de trabajo:** [[03_Kanban_Obsidian|Tablero Kanban (Hitos 1–5 y Niveles 🟢/🟡/🟠)]] · [GitHub Project V2 (#76)](https://github.com/orgs/IA-P1-BCN/projects/76)
-- ☀️ **Daily Stand-ups:** [[04_Daily_Standups/00_Planificacion_Diaria_2026-12-08_a_2026-12-18|Planificación diaria (11 días hasta 2026-12-18)]] · [[04_Daily_Standups/2026-12-09_Daily_Standup|Registro diario (2026-12-09)]] · [[99_Templates/Tpl_Daily_Standup|Plantilla Daily Stand-up]]
+- ☀️ **Daily Stand-ups:** [[04_Daily_Standups/00_Planificacion_Diaria_2026-12-08_a_2026-12-17|Planificación diaria y rutinas (10 días hasta 2026-12-17)]] · [[04_Daily_Standups/2026-12-09_Daily_Standup|Registro diario (2026-12-09)]] · [[99_Templates/Tpl_Daily_Standup|Plantilla Daily Stand-up]]
 - 🧪 **Bitácora de experimentos:** [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|Plantilla de Experimento MLflow]]
 - 🏛️ **Registros de Decisión (ADR):**
   - [[01_ADR/_Plantilla_ADR|Plantilla ADR]]
@@ -26,6 +26,7 @@ tags: [moc, ictus, mlops, indice]
   - [[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003: Regla objetiva de selección del modelo final en MLflow]]
   - [[01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo|ADR-004: Limitación clínica (clasificación retrospectiva vs. riesgo futuro)]]
   - [[01_ADR/ADR-005_Flujo_Trabajo_GitHub_Flow|ADR-005: Adopción de GitHub Flow para desarrollo individual]]
+  - [[01_ADR/ADR-006_Ajuste_Calendario_y_Rutinas_Entrega_2026-12-17|ADR-006: Ajuste de calendario y rutinas de trabajo (entrega 2026-12-17)]]
 - 📋 **Flujo de trabajo Git:** [CONTRIBUTING.md (GitHub Flow)](../CONTRIBUTING.md) · [Plantilla de PR](../.github/pull_request_template.md)
 - 🧩 **Plantillas operativas:**
   - [[99_Templates/Tpl_Nota_Tecnica|Plantilla de Nota Técnica]]
@@ -34,15 +35,18 @@ tags: [moc, ictus, mlops, indice]
 
 ---
 
-## 🏁 Los 5 Hitos del Proyecto (Meta final: 2026-12-18)
+## 🏁 Los 5 Hitos del Proyecto (Meta final: 2026-12-17)
 
 | Hito | Fecha límite | Foco principal |
 |---|---|---|
 | **Hito 1** | `2026-12-10` | Repositorio, Kanban, EDA corto y Baseline `scikit-learn` |
 | **Hito 2** | `2026-12-12` | Red neuronal densa Keras, desbalance y control overfitting |
-| **Hito 3** | `2026-12-14` | Experimentos en MLflow (≥ 5 runs) y regla de selección |
-| **Hito 4** | `2026-12-16` | API FastAPI (`/health`, `/predict`) o Streamlit + tests/Docker |
-| **Hito 5** | `2026-12-18` | `README.md`, informe de rendimiento en test y demo en vivo |
+| **Hito 3** | `2026-12-13` | Experimentos en MLflow (≥ 5 runs), regla de selección y test único |
+| **Hito 4** | `2026-12-15` | API FastAPI (`/health`, `/predict`) + tests `pytest` + Docker/BD/Render |
+| **Hito 5** | `2026-12-17` | `README.md`, informe de rendimiento en test, Kanban y demo en vivo |
+
+> [!IMPORTANT]
+> **Puertas de control operativo ([[01_ADR/ADR-006_Ajuste_Calendario_y_Rutinas_Entrega_2026-12-17|ADR-006]]):** **Gate 1 (`12-12`)** modelo Keras regularizado · **Gate 2 (`12-14`)** 100 % del código 🟢 Esencial y 🟡 Medio cerrado en `main` · **Gate 3 (`12-15`)** timebox de 1 día para 🟠 Avanzado · **Gate 4 (`12-16 23:59`)** *Code & Model Freeze* para dejar el `2026-12-17` dedicado a auditoría Kanban, presentación y demo.
 
 ### Hito 1 — Repositorio, Kanban, EDA corto y Baseline scikit-learn
 - **🟢 Esencial:** EDA corto (target ~5%, nulos, variables relacionadas), baseline con scikit-learn (p. ej. Regresión Logística) y métricas homogéneas.

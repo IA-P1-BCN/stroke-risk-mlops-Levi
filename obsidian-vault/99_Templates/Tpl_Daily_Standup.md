@@ -3,7 +3,7 @@ tipo: daily-standup
 fecha: YYYY-MM-DD
 hito: "Hito X"
 dias_restantes: X
-meta_final: 2026-12-18
+meta_final: 2026-12-17
 tags: [daily-standup, agile, ictus]
 ---
 
@@ -11,7 +11,7 @@ tags: [daily-standup, agile, ictus]
 
 ← Volver al [[00_MOC_Proyecto_Ictus|MOC Proyecto Ictus]] · [[03_Kanban_Obsidian|Tablero Kanban]]
 
-- **Meta global del proyecto:** `2026-12-18` (**X días restantes**)
+- **Meta global del proyecto:** `2026-12-17` (**X días restantes**)
 - **Hito activo:** Hito X (Fecha límite: `YYYY-MM-DD`)
 
 ## 1. Qué completé ayer
