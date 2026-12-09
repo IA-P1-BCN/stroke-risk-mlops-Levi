@@ -90,7 +90,11 @@ jobs:
             }
 
   pr-agile-sync:
-    if: github.event_name == 'pull_request' && github.event.action != 'closed'
+    # Solo PRs abiertas: editar una PR ya fusionada no debe reescribir su comentario.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.action != 'closed' &&
+      github.event.pull_request.state == 'open'
     runs-on: ubuntu-latest
     steps:
       - name: Validar convención de rama y sincronizar trazabilidad en PR
@@ -189,6 +193,12 @@ jobs:
             }
 
   sync-project-board:
+    # Ignora ediciones de PRs ya cerradas/fusionadas: si no, devolvería a "In Review"
+    # la PR y sus issues vinculadas (Closes #N) que ya están en "Done".
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.action == 'closed' ||
+      github.event.pull_request.state == 'open'
     runs-on: ubuntu-latest
     steps:
       - name: Verificar configuración de PROJECT_URL y PROJECTS_TOKEN

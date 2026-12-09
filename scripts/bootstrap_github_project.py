@@ -164,9 +164,6 @@ PROJECT_VIEWS: tuple[ProjectViewSpec, ...] = (
 )
 
 
-LEGACY_STANDUP_TITLE = "[Daily Stand-up] Registro Diario — Proyecto Ictus (Meta: 2026-12-18)"
-
-
 @dataclass(frozen=True)
 class DailyPlanEntry:
     """Representa la planificación diaria de un día desde 2026-12-08 hasta 2026-12-17."""
@@ -1496,15 +1493,10 @@ def ensure_daily_standup_items(
         if url:
             items_by_url[url] = item
 
-    legacy_issue = next(
-        (item for item in existing_dailys if item["title"] == LEGACY_STANDUP_TITLE),
-        None,
-    )
-
     total_days = len(DAILY_PLAN)
     planned_dates = {entry.date for entry in DAILY_PLAN}
 
-    for index, entry in enumerate(DAILY_PLAN):
+    for entry in DAILY_PLAN:
         formatted_body = format_daily_body(entry)
         matched = next(
             (
@@ -1514,8 +1506,6 @@ def ensure_daily_standup_items(
             ),
             None,
         )
-        if matched is None and index == 0 and legacy_issue is not None:
-            matched = legacy_issue
 
         if matched is None:
             issue_url = run_gh(

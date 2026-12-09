@@ -14,7 +14,7 @@ tags: [adr, planificacion, calendario, rutinas, entrega]
 ← Volver al [[00_MOC_Proyecto_Ictus|MOC Proyecto Ictus]]
 
 ## 1. Contexto
-La fecha límite oficial de entrega del proyecto se adelantó del **18 de diciembre de 2026 (`2026-12-18`, sprint de 11 días)** al **17 de diciembre de 2026 (`2026-12-17`, sprint de 10 días: `2026-12-08` → `2026-12-17`)**.
+La fecha límite oficial de entrega del proyecto se adelantó un día y queda fijada en el **17 de diciembre de 2026 (`2026-12-17`)**, con un sprint de **10 días** (`2026-12-08` → `2026-12-17`).
 
 Este ajuste se adopta en el Día 02 (`2026-12-09`), con las tareas iniciales de infraestructura, EDA corto y preprocesado (`#1`, `#2` y `#3`) ya integradas en `main`. Conservar el calendario previo de hitos obligaría a comprimir en una sola jornada final (`2026-12-17`) la verificación del despliegue en Render, el informe completo de rendimiento en test, el `README.md`, la auditoría del tablero Kanban y el ensayo de la demo en vivo.
 
