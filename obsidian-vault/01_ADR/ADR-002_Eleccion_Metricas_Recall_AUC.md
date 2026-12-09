@@ -31,7 +31,9 @@ El [briefing](../../docs/briefing_ictus_alumnos.md) establece que la métrica cl
    - **AUC-ROC** — métrica principal de capacidad de separación de probabilidades.
    - **F1-score (clase positiva `1`)** y **Precision (clase positiva `1`)** — control para evitar que la precisión se hunda.
    - **Matriz de confusión** en el informe final sobre test.
-3. En validación y test se vigilará la **brecha train-test**: si la diferencia supera los **5 puntos** (0.05 en escala 0-1), se activa una señal de alarma obligatoria de *overfitting* que debe documentarse y explicarse en [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|la bitácora de experimentos]] y en el informe final.
+3. **Brecha de generalización (umbral de 5 puntos, 0.05 en escala 0-1):**
+   - **Durante el desarrollo (Hitos 2–3):** se vigila la **brecha train-val**. Si supera 5 puntos, es una señal de alarma de *overfitting* que se documenta en [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|la bitácora de experimentos]] y se corrige con regularización elegida **en validación**.
+   - **En la evaluación final (Hito 5):** la **brecha train-test** se calcula **una sola vez** sobre el modelo ya elegido. Si supera 5 puntos se explica en el informe final, **sin reajustar** el modelo ni el umbral mirando el test (briefing).
 
 ## 4. Consecuencias
 - **Positivas:** alinea la evaluación técnica con el objetivo del Hospital F5 y permite comparar de forma homogénea el baseline de scikit-learn y las redes neuronales de Keras en MLflow.

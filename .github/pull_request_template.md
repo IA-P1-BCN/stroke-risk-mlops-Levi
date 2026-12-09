@@ -26,4 +26,4 @@ Nivel:
 - [ ] Linter y formato en verde (`ruff check .` y `ruff format --check .`).
 - [ ] Tests en verde (`pytest -v`).
 - [ ] Sin datasets pesados (`data/*.csv`), artefactos locales (`mlruns/`) ni secretos (`.env`).
-- [ ] *(Si incluye experimento ML)* Métricas homogéneas registradas en MLflow y brecha train-test revisada (alerta si > 5 puntos).
+- [ ] *(Si incluye experimento ML)* Métricas homogéneas registradas en MLflow y brecha train-val revisada (alerta si > 5 puntos; train-test solo en la evaluación final única).

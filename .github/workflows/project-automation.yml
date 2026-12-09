@@ -252,12 +252,17 @@ jobs:
       - name: Actualizar columna Status en GitHub Projects V2 (y en Issues vinculadas)
         if: steps.check-config.outputs.ready == 'true'
         uses: actions/github-script@v7
+        # Valores pasados por entorno (no interpolados en el JS) para evitar romper o inyectar código.
+        env:
+          PROJECT_URL: ${{ vars.PROJECT_URL }}
+          PR_ITEM_ID: ${{ steps.add-to-project.outputs.itemId }}
+          TARGET_STATUS: ${{ steps.target-status.outputs.status }}
         with:
           github-token: ${{ secrets.PROJECTS_TOKEN }}
           script: |
-            const projectUrl = '${{ vars.PROJECT_URL }}';
-            const prItemId = '${{ steps.add-to-project.outputs.itemId }}';
-            const targetStatus = '${{ steps.target-status.outputs.status }}';
+            const projectUrl = process.env.PROJECT_URL || '';
+            const prItemId = process.env.PR_ITEM_ID || '';
+            const targetStatus = process.env.TARGET_STATUS || '';
 
             const urlMatch = projectUrl.match(/github\.com\/(orgs|users)\/([^/]+)\/projects\/(\d+)/);
             if (!urlMatch) {
@@ -333,11 +338,16 @@ jobs:
               );
 
               if (linkedNumbers.length > 0) {
+                // Paginado: items(first: 100) solo devolvía los 100 primeros elementos del tablero.
                 const itemsQuery = `
-                  query($owner: String!, $number: Int!) {
+                  query($owner: String!, $number: Int!, $cursor: String) {
                     ${ownerField}(login: $owner) {
                       projectV2(number: $number) {
-                        items(first: 100) {
+                        items(first: 100, after: $cursor) {
+                          pageInfo {
+                            hasNextPage
+                            endCursor
+                          }
                           nodes {
                             id
                             content {
@@ -354,8 +364,19 @@ jobs:
                     }
                   }
                 `;
-                const itemsRes = await github.graphql(itemsQuery, { owner, number: projectNumber });
-                const nodes = itemsRes[ownerField]?.projectV2?.items?.nodes || [];
+                const nodes = [];
+                let cursor = null;
+                do {
+                  const itemsRes = await github.graphql(itemsQuery, {
+                    owner,
+                    number: projectNumber,
+                    cursor,
+                  });
+                  const page = itemsRes[ownerField]?.projectV2?.items;
+                  if (!page) break;
+                  nodes.push(...page.nodes);
+                  cursor = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
+                } while (cursor);
                 const repoFullName = `${context.repo.owner}/${context.repo.repo}`;
                 for (const node of nodes) {
                   if (

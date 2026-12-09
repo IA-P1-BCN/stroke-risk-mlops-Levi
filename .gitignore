@@ -32,3 +32,11 @@ obsidian-vault/.obsidian/cache
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Bases de datos locales (MLflow y registro de predicciones con datos de pacientes)
+*.db
+*.sqlite
+*.sqlite3
+
+# Configuración MCP local (generada por el IDE, puerto específico de cada máquina)
+.mcp.json

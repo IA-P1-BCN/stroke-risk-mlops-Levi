@@ -59,34 +59,37 @@ LABELS: tuple[tuple[str, str, str], ...] = (
     ("daily-standup", "5319E7", "Registro diario de Daily Stand-up"),
 )
 
+# GitHub guarda el ``due_on`` de un Milestone solo como fecha (descarta la hora y lo
+# devuelve como ``YYYY-MM-DDT00:00:00Z``). Se envía ya en ese formato y se compara por fecha
+# para que el script sea idempotente. El hito se considera cumplido hasta el final de ese día.
 MILESTONES: tuple[tuple[str, str, str], ...] = (
     (
         "Hito 1: Repositorio, Kanban, EDA y Baseline",
         "Configuración del repositorio, tablero Kanban, EDA corto y baseline con scikit-learn.",
-        "2026-12-10T23:59:59Z",
+        "2026-12-10T00:00:00Z",
     ),
     (
         "Hito 2: Red Neuronal Keras y Comparativa",
         "Primera red neuronal densa con Keras, tratamiento del desbalance, "
         "control de overfitting y comparativa con el baseline.",
-        "2026-12-12T23:59:59Z",
+        "2026-12-12T00:00:00Z",
     ),
     (
         "Hito 3: Experimentos en MLflow",
         "Registro de al menos 5 experimentos en MLflow con parámetros, "
         "métricas consistentes y empaquetado del modelo.",
-        "2026-12-13T23:59:59Z",
+        "2026-12-13T00:00:00Z",
     ),
     (
         "Hito 4: API FastAPI o App Streamlit",
         "Exposición del modelo en API FastAPI o app Streamlit, "
         "tests unitarios y despliegue avanzado.",
-        "2026-12-15T23:59:59Z",
+        "2026-12-15T00:00:00Z",
     ),
     (
         "Hito 5: README, Informe y Demo",
         "Informe de rendimiento completo, README final, tablero actualizado y ensayo de demo.",
-        "2026-12-17T23:59:59Z",
+        "2026-12-17T00:00:00Z",
     ),
 )
 
@@ -608,7 +611,7 @@ ISSUES: tuple[BacklogIssue, ...] = (
         ),
     ),
     BacklogIssue(
-        title="[Hito 2][🟢 Esencial] Control de overfitting y verificación de brecha train-test <= 5 pts",  # noqa: E501
+        title="[Hito 2][🟢 Esencial] Control de overfitting y verificación de brecha train-val <= 5 pts",  # noqa: E501
         milestone=MILESTONES[1][0],
         labels=("hito-2", "nivel-esencial", "ml-experiment"),
         hito="Hito 2",
@@ -617,18 +620,19 @@ ISSUES: tuple[BacklogIssue, ...] = (
         initial_status="To Do",
         user_story=(
             "Como ingeniero de ML, quiero regularizar la red neuronal y vigilar la diferencia "
-            "entre train y validación/test, para garantizar que el modelo generaliza sin "
+            "entre train y validación, para garantizar que el modelo generaliza sin "
             "memorizar pacientes."
         ),
         body=(
             "### Objetivo\n"
             "Controlar el overfitting usando curvas de pérdida en validación, "
             "`EarlyStopping`, `Dropout` y/o regularización L2. Comprobar la brecha entre "
-            "train y validación/test: si supera 5 puntos, documentar la explicación técnica "
-            "sin ajustar mirando test.\n\n"
+            "train y validación: si supera 5 puntos, documentar la explicación técnica. "
+            "El test no se usa en este hito: la brecha train-test se mide una sola vez "
+            "en el informe final (Hito 5).\n\n"
             "### Criterios de aceptación\n"
             "- [ ] Curvas train/val sin sobreajuste severo\n"
-            "- [ ] Brecha train-test medida y explicada si supera 5 puntos"
+            "- [ ] Brecha train-val medida y explicada si supera 5 puntos"
         ),
     ),
     BacklogIssue(
@@ -1114,7 +1118,8 @@ def ensure_labels_and_milestones() -> None:
             print(f"[OK] Milestone creado ({due_on[:10]}): {title}")
         else:
             existing = ms_by_title[title]
-            if existing.get("due_on") != due_on or existing.get("description") != description:
+            due_actual = (existing.get("due_on") or "")[:10]
+            if due_actual != due_on[:10] or existing.get("description") != description:
                 run_gh(
                     [
                         "api",

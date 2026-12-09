@@ -54,7 +54,7 @@ tags: [moc, ictus, mlops, indice]
 - **Referencias:** [[03_Kanban_Obsidian|Tareas del Hito 1 en Kanban]] · [[01_ADR/ADR-002_Eleccion_Metricas_Recall_AUC|ADR-002]] · [[01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo|ADR-004]]
 
 ### Hito 2 — Primera red neuronal con Keras y comparación con Baseline
-- **🟢 Esencial:** Red neuronal densa en Keras comparada en tabla con el baseline; tratamiento del desbalance (`class_weight`, sobremuestreo o umbral en validación) y control de overfitting (curvas de pérdida, `EarlyStopping`, `Dropout`). Brecha `train - test` > 5 puntos activa alerta explicada.
+- **🟢 Esencial:** Red neuronal densa en Keras comparada en tabla con el baseline; tratamiento del desbalance (`class_weight`, sobremuestreo o umbral en validación) y control de overfitting (curvas de pérdida, `EarlyStopping`, `Dropout`). Brecha `train - val` > 5 puntos activa alerta explicada (la brecha `train - test` se mide una sola vez en Hito 5).
 - **Referencias:** [[03_Kanban_Obsidian|Tareas del Hito 2 en Kanban]] · [[01_ADR/ADR-001_Estrategia_Desbalance_5_Porciento|ADR-001]] · [[01_ADR/ADR-002_Eleccion_Metricas_Recall_AUC|ADR-002]]
 
 ### Hito 3 — Experimentos registrados en MLflow (≥ 5 runs)

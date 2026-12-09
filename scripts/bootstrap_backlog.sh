@@ -62,6 +62,8 @@ create_label "tarea-tecnica" "C2E0C6" "Tarea técnica de desarrollo"
 # ------------------------------------------------------------------------------
 echo "==> Creando Milestones..."
 
+# GitHub guarda due_on solo como fecha (YYYY-MM-DDT00:00:00Z): se envía ya así.
+# El hito se considera cumplido hasta el final de ese día.
 ensure_milestone() {
   local title="$1"
   local description="$2"
@@ -84,11 +86,11 @@ ensure_milestone() {
   fi
 }
 
-ensure_milestone "Hito 1: Repositorio, Kanban, EDA y Baseline" "Configuración del repositorio, tablero Kanban, EDA corto y baseline con scikit-learn." "2026-12-10T23:59:59Z"
-ensure_milestone "Hito 2: Red Neuronal Keras y Comparativa" "Primera red neuronal densa con Keras, tratamiento del desbalance, control de overfitting y comparativa con el baseline." "2026-12-12T23:59:59Z"
-ensure_milestone "Hito 3: Experimentos en MLflow" "Registro de al menos 5 experimentos en MLflow con parámetros, métricas consistentes y empaquetado del modelo." "2026-12-13T23:59:59Z"
-ensure_milestone "Hito 4: API FastAPI o App Streamlit" "Exposición del modelo en API FastAPI o app Streamlit, tests unitarios y despliegue avanzado." "2026-12-15T23:59:59Z"
-ensure_milestone "Hito 5: README, Informe y Demo" "Informe de rendimiento completo, README final, tablero actualizado y ensayo de demo." "2026-12-17T23:59:59Z"
+ensure_milestone "Hito 1: Repositorio, Kanban, EDA y Baseline" "Configuración del repositorio, tablero Kanban, EDA corto y baseline con scikit-learn." "2026-12-10T00:00:00Z"
+ensure_milestone "Hito 2: Red Neuronal Keras y Comparativa" "Primera red neuronal densa con Keras, tratamiento del desbalance, control de overfitting y comparativa con el baseline." "2026-12-12T00:00:00Z"
+ensure_milestone "Hito 3: Experimentos en MLflow" "Registro de al menos 5 experimentos en MLflow con parámetros, métricas consistentes y empaquetado del modelo." "2026-12-13T00:00:00Z"
+ensure_milestone "Hito 4: API FastAPI o App Streamlit" "Exposición del modelo en API FastAPI o app Streamlit, tests unitarios y despliegue avanzado." "2026-12-15T00:00:00Z"
+ensure_milestone "Hito 5: README, Informe y Demo" "Informe de rendimiento completo, README final, tablero actualizado y ensayo de demo." "2026-12-17T00:00:00Z"
 
 # ------------------------------------------------------------------------------
 # 3. Poblar Issues del backlog (5 Hitos x 3 Niveles)
@@ -207,15 +209,15 @@ Aplicar y justificar la estrategia frente al desbalance (~5 % ictus): \`class_we
 - [ ] Justificación documentada de la técnica elegida"
 
 create_issue \
-  "[Hito 2][🟢 Esencial] Control de overfitting y verificación de brecha train-test <= 5 pts" \
+  "[Hito 2][🟢 Esencial] Control de overfitting y verificación de brecha train-val <= 5 pts" \
   "Hito 2: Red Neuronal Keras y Comparativa" \
   "hito-2,nivel-esencial,ml-experiment" \
   "### Objetivo
-Controlar el overfitting usando curvas de pérdida en validación, \`EarlyStopping\`, \`Dropout\` y/o regularización L2. Comprobar la brecha entre train y validación/test: si supera 5 puntos, documentar la explicación técnica sin ajustar mirando test.
+Controlar el overfitting usando curvas de pérdida en validación, \`EarlyStopping\`, \`Dropout\` y/o regularización L2. Comprobar la brecha entre train y validación: si supera 5 puntos, documentar la explicación técnica. El test no se usa en este hito: la brecha train-test se mide una sola vez en el informe final (Hito 5).
 
 ### Criterios de aceptación
 - [ ] Curvas train/val sin sobreajuste severo
-- [ ] Brecha train-test medida y explicada si supera 5 puntos"
+- [ ] Brecha train-val medida y explicada si supera 5 puntos"
 
 create_issue \
   "[Hito 2][🟡 Medio] Ajuste de hiperparámetros con Optuna / KerasTuner" \
