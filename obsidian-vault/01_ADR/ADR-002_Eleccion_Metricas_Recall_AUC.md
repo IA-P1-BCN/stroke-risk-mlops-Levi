@@ -33,7 +33,7 @@ El [briefing](../../docs/briefing_ictus_alumnos.md) establece que la métrica cl
    - **Matriz de confusión** en el informe final sobre test.
 3. **Brecha de generalización (umbral de 5 puntos, 0.05 en escala 0-1):**
    - **Durante el desarrollo (Hitos 2–3):** se vigila la **brecha train-val**. Si supera 5 puntos, es una señal de alarma de *overfitting* que se documenta en [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|la bitácora de experimentos]] y se corrige con regularización elegida **en validación**.
-   - **En la evaluación final (Hito 5):** la **brecha train-test** se calcula **una sola vez** sobre el modelo ya elegido. Si supera 5 puntos se explica en el informe final, **sin reajustar** el modelo ni el umbral mirando el test (briefing).
+   - **En la evaluación final (Hito 3, tras aplicar la regla de selección; se reporta en el informe del Hito 5):** la **brecha train-test** se calcula **una sola vez** sobre el modelo ya elegido. Si supera 5 puntos se explica en el informe final, **sin reajustar** el modelo ni el umbral mirando el test (briefing).
 
 ## 4. Consecuencias
 - **Positivas:** alinea la evaluación técnica con el objetivo del Hospital F5 y permite comparar de forma homogénea el baseline de scikit-learn y las redes neuronales de Keras en MLflow.

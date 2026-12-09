@@ -54,23 +54,23 @@ tags: [moc, ictus, mlops, indice]
 - **Referencias:** [[03_Kanban_Obsidian|Tareas del Hito 1 en Kanban]] · [[01_ADR/ADR-002_Eleccion_Metricas_Recall_AUC|ADR-002]] · [[01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo|ADR-004]]
 
 ### Hito 2 — Primera red neuronal con Keras y comparación con Baseline
-- **🟢 Esencial:** Red neuronal densa en Keras comparada en tabla con el baseline; tratamiento del desbalance (`class_weight`, sobremuestreo o umbral en validación) y control de overfitting (curvas de pérdida, `EarlyStopping`, `Dropout`). Brecha `train - val` > 5 puntos activa alerta explicada (la brecha `train - test` se mide una sola vez en Hito 5).
+- **🟢 Esencial:** Red neuronal densa en Keras comparada en tabla con el baseline; tratamiento del desbalance (`class_weight`, sobremuestreo o umbral en validación) y control de overfitting (curvas de pérdida, `EarlyStopping`, `Dropout`). Brecha `train - val` > 5 puntos activa alerta explicada (la brecha `train - test` se mide una sola vez, en la evaluación única del Hito 3).
+- **🟡 Medio:** Ajuste de hiperparámetros con Optuna / KerasTuner (`#9`).
 - **Referencias:** [[03_Kanban_Obsidian|Tareas del Hito 2 en Kanban]] · [[01_ADR/ADR-001_Estrategia_Desbalance_5_Porciento|ADR-001]] · [[01_ADR/ADR-002_Eleccion_Metricas_Recall_AUC|ADR-002]]
 
 ### Hito 3 — Experimentos registrados en MLflow (≥ 5 runs)
-- **🟢 Esencial:** Al menos 5 experimentos registrados con parámetros, métricas homogéneas y paquete completo (modelo, preprocesado y configuración).
-- **🟡 Medio:** Ajuste de hiperparámetros (Optuna, KerasTuner o búsqueda propia registrada en MLflow).
+- **🟢 Esencial:** Al menos 5 experimentos registrados con parámetros, métricas homogéneas y paquete completo (modelo, preprocesado y configuración); regla de selección y **evaluación única en test** del modelo elegido (`#10`, `#11`).
+- **🟡 Medio:** Trazabilidad en MLflow de la búsqueda de hiperparámetros (`#12`).
 - **Referencias:** [[03_Kanban_Obsidian|Tareas del Hito 3 en Kanban]] · [[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003]] · [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|Plantilla Experimento MLflow]]
 
 ### Hito 4 — Modelo utilizable en local (FastAPI o Streamlit)
 - **🟢 Esencial:** API con FastAPI (`/health`, `/predict`) o app Streamlit en local que recibe datos del paciente y devuelve la clasificación.
 - **🟡 Medio:** Tests unitarios con `pytest` (preprocesado y endpoint).
-- **🟠 Avanzado:** API dockerizada y persistencia en base de datos de entradas y predicciones.
+- **🟠 Avanzado:** API dockerizada, persistencia en base de datos de entradas y predicciones y despliegue en servidor público, p. ej. Render (`#15`–`#17`).
 - **Referencias:** [[03_Kanban_Obsidian|Tareas del Hito 4 en Kanban]] · [[01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo|ADR-004]]
 
 ### Hito 5 — README, Informe de rendimiento y Demo ensayada
-- **🟢 Esencial:** Evaluación única en test (Recall, Precision, F1, AUC-ROC, matriz de confusión, importancia de variables, brecha train-test), regla de selección MLflow en README y presentación con demo en vivo.
-- **🟠 Avanzado:** Despliegue en servidor público (p. ej. Render).
+- **🟢 Esencial:** Informe de rendimiento con los resultados de la evaluación única en test del Hito 3 (Recall, Precision, F1, AUC-ROC, matriz de confusión, importancia de variables, brecha train-test), verificación end-to-end del despliegue, regla de selección MLflow en README y presentación con demo en vivo (`#18`–`#20`).
 - **Referencias:** [[03_Kanban_Obsidian|Tareas del Hito 5 en Kanban]] · [[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003]] · [[01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo|ADR-004]]
 
 ---
