@@ -90,8 +90,15 @@ jobs:
                 ).length;
                 const total = tareas.filter((i) => i.state_reason !== 'not_planned').length;
                 const pct = total > 0 ? Math.round((cerradas / total) * 100) : 0;
+                // GitHub guarda due_on solo como fecha (T00:00:00Z): se compara por fecha para
+                // no marcar como vencido un hito durante su propio día de entrega.
                 const due = ms.due_on ? ms.due_on.slice(0, 10) : 'Sin fecha';
-                return `| ${ms.title} | ${due} | ${cerradas}/${total} (${pct}%) |`;
+                let estado = '—';
+                if (total > 0 && cerradas === total) estado = '✅ Completado';
+                else if (ms.due_on && today > due) estado = '🔴 Vencido';
+                else if (ms.due_on && today === due) estado = '🟠 Vence hoy';
+                else if (ms.due_on) estado = '🟢 En plazo';
+                return `| ${ms.title} | ${due} | ${cerradas}/${total} (${pct}%) | ${estado} |`;
               })
               .join('\n');
 
@@ -142,9 +149,9 @@ jobs:
               `- **Progreso global del backlog:** ${closedTasks.length} completadas / ${openTasks.length} pendientes`,
               '',
               '### Avance por Hito (Milestones)',
-              '| Hito | Fecha límite | Progreso |',
-              '|---|---|---|',
-              milestoneRows || '| Sin milestones | - | - |',
+              '| Hito | Fecha límite | Progreso | Estado |',
+              '|---|---|---|---|',
+              milestoneRows || '| Sin milestones | - | - | - |',
               '',
               '### Actividad reciente (últimas 24h)',
               '**PRs fusionadas:**',

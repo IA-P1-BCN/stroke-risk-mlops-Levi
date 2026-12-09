@@ -49,7 +49,7 @@ jobs:
               exit 1
             fi
           done
-          for file in .gitignore .env.example requirements.txt pyproject.toml CONTRIBUTING.md; do
+          for file in .gitignore .env.example requirements.txt pyproject.toml CONTRIBUTING.md README.md; do
             if [ ! -f "$file" ]; then
               echo "Error: falta el archivo obligatorio '$file'"
               exit 1

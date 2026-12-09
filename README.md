@@ -1,0 +1,118 @@
+# Stroke Risk MLOps — Clasificación de ictus con redes neuronales y MLOps
+
+Prototipo para el **Hospital F5** que recibe los datos clínicos de un paciente y lo clasifica según si ha sufrido un ictus (`stroke = 1`), acompañado de un informe de rendimiento. Proyecto guiado por el [briefing del curso](docs/briefing_ictus_alumnos.md).
+
+> [!WARNING]
+> **Limitación clínica ([ADR-004](obsidian-vault/01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo.md)):** el dataset indica si cada paciente **tuvo** un ictus, de forma retrospectiva. Es un ejercicio de **clasificación**: no estima el riesgo futuro ni sustituye el criterio médico.
+
+## Estado del proyecto
+
+Entrega final: **2026-12-17** ([ADR-006](obsidian-vault/01_ADR/ADR-006_Ajuste_Calendario_y_Rutinas_Entrega_2026-12-17.md)). Seguimiento en el [Kanban de Obsidian](obsidian-vault/03_Kanban_Obsidian.md) y en GitHub Project #76.
+
+| Hito | Fecha | Contenido | Estado |
+|---|---|---|---|
+| 1 | 2026-12-10 | Repositorio, Kanban, EDA corto, preprocesado y baseline `scikit-learn` | 🔄 En curso (EDA y `src/preprocesado.py` hechos) |
+| 2 | 2026-12-12 | Red neuronal densa en Keras, desbalance y control de overfitting | ⏳ Pendiente |
+| 3 | 2026-12-13 | ≥ 5 experimentos en MLflow y regla de selección | ⏳ Pendiente |
+| 4 | 2026-12-15 | API FastAPI (`/health`, `/predict`), tests, Docker, BD y Render | ⏳ Pendiente |
+| 5 | 2026-12-17 | Informe de rendimiento en test, README final y demo | ⏳ Pendiente |
+
+## Datos
+
+[Stroke Dataset](https://drive.google.com/drive/folders/1zIB19zr1TDA-iGN_KaxxA5owywWEL3Z2) (versión del curso: **4.981 filas × 11 columnas**, sin columna `id` y sin nulos explícitos). Descripción de las columnas en [Kaggle](https://www.kaggle.com/datasets/fedesoriano/stroke-prediction-dataset).
+
+- **Desbalance:** solo el **4,98 %** de los pacientes tuvo un ictus (ratio 19:1). Un modelo que siempre dice «no» acierta el 95 % y no sirve: la métrica principal es el **recall** de la clase positiva, sin que la precisión se hunda ([ADR-001](obsidian-vault/01_ADR/ADR-001_Estrategia_Desbalance_5_Porciento.md), [ADR-002](obsidian-vault/01_ADR/ADR-002_Eleccion_Metricas_Recall_AUC.md)).
+- **Nulos implícitos:** `smoking_status == "Unknown"` (30 %) se conserva como categoría propia.
+- El CSV no se sube a Git (`data/*.csv` está en `.gitignore`).
+
+## Estructura
+
+```
+├── data/                       # stroke_dataset.csv (no versionado)
+├── notebooks/
+│   └── 01_eda_y_modelos.ipynb  # EDA corto (Hito 1)
+├── src/
+│   └── preprocesado.py         # limpieza, split estratificado 70/15/15 y ColumnTransformer
+├── api/                        # FastAPI (Hito 4)
+├── modelos/                    # modelo, preprocesador y configuración serializados
+├── scripts/
+│   ├── download_data.py        # descarga reproducible del dataset
+│   └── bootstrap_*.{py,sh}     # creación de labels, milestones, backlog y Project
+├── tests/                      # pytest
+├── obsidian-vault/             # ADRs, Kanban, Daily Stand-ups y bitácora de experimentos
+├── docs/briefing_ictus_alumnos.md
+├── requirements.txt
+└── .env.example
+```
+
+## Puesta en marcha
+
+Requiere **Python 3.12** (la misma versión que usa CI).
+
+```bash
+# 1. Entorno virtual (la carpeta mlops/ está ignorada en Git)
+python -m venv mlops
+source mlops/bin/activate        # Windows: mlops\Scripts\activate
+
+# 2. Dependencias
+pip install -r requirements.txt
+
+# 3. Variables de entorno
+cp .env.example .env
+
+# 4. Dataset en data/stroke_dataset.csv
+python scripts/download_data.py
+```
+
+### Preprocesado reproducible
+
+`src/preprocesado.py` divide los datos de forma estratificada (70 % train / 15 % validación / 15 % test) y ajusta la imputación, el escalado y el one-hot **solo con train**, para que no haya *data leakage*:
+
+```python
+from src.preprocesado import cargar_dataset, guardar_preprocesador, preparar_splits
+
+datos = preparar_splits(cargar_dataset())  # X_train, y_train, X_val, y_val, X_test, y_test
+guardar_preprocesador(datos.preprocesador)  # modelos/preprocesador.joblib
+```
+
+## Calidad y tests
+
+```bash
+ruff check .
+ruff format --check .
+pytest -v
+```
+
+El test con el dataset real se omite automáticamente si `data/stroke_dataset.csv` no existe (por ejemplo, en CI).
+
+### CI/CD
+
+- **CI** (`.github/workflows/ci.yml`): estructura del repo, YAML, enlaces de Obsidian, `ruff` y `pytest` en cada PR y push a `main`.
+- **CD** (`.github/workflows/cd.yml`): solo se ejecuta tras un CI en verde en `main`. Construye la imagen Docker (cuando exista el `Dockerfile`) y dispara el deploy en Render (si está configurado `RENDER_DEPLOY_HOOK`).
+- Flujo de trabajo, ramas y convenciones de commits: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Metodología de evaluación
+
+- El modelo y el **umbral de decisión** se eligen con **validación**. El conjunto de **test se evalúa una sola vez**, al final.
+- **Overfitting:** durante el desarrollo se vigila la brecha **train-val**; si supera **5 puntos**, se documenta y se mitiga (Dropout, EarlyStopping, L2). La brecha **train-test** se reporta una única vez en el informe final.
+- **Métricas homogéneas** en todos los experimentos: recall, precisión, F1 y AUC-ROC (clase positiva). La accuracy no se usa como criterio.
+
+### Regla de selección del modelo final (MLflow)
+
+Según [ADR-003](obsidian-vault/01_ADR/ADR-003_Regla_Seleccion_MLflow.md):
+
+1. Al menos **5 runs** en MLflow (baseline y variantes Keras) con el mismo split y las mismas métricas.
+2. Se descartan los modelos con brecha `train - val` > 5 puntos sin mitigar.
+3. Se filtran los candidatos con `val_precision >= 0.15`.
+4. Gana el que maximiza **`val_recall`**. Si hay empate (< 0.01), decide el mayor `val_auc_roc` y, después, la menor brecha `train - val`.
+5. El run ganador guarda el paquete completo: modelo, preprocesador y configuración (incluido el umbral).
+
+## Resultados
+
+*Pendiente (Hito 5):* tabla comparativa baseline vs. red neuronal, métricas en test (recall, precisión, F1, AUC-ROC), matriz de confusión, variables más influyentes y brecha train-test.
+
+## Documentación del proyecto
+
+- [Mapa del proyecto (MOC)](obsidian-vault/00_MOC_Proyecto_Ictus.md)
+- Decisiones de arquitectura (ADR): [ADR-001](obsidian-vault/01_ADR/ADR-001_Estrategia_Desbalance_5_Porciento.md) · [ADR-002](obsidian-vault/01_ADR/ADR-002_Eleccion_Metricas_Recall_AUC.md) · [ADR-003](obsidian-vault/01_ADR/ADR-003_Regla_Seleccion_MLflow.md) · [ADR-004](obsidian-vault/01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo.md) · [ADR-005](obsidian-vault/01_ADR/ADR-005_Flujo_Trabajo_GitHub_Flow.md) · [ADR-006](obsidian-vault/01_ADR/ADR-006_Ajuste_Calendario_y_Rutinas_Entrega_2026-12-17.md)
+- [Daily Stand-ups](obsidian-vault/04_Daily_Standups/)

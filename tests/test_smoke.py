@@ -20,6 +20,7 @@ REQUIRED_FILES = (
     "requirements.txt",
     "pyproject.toml",
     "CONTRIBUTING.md",
+    "README.md",
 )
 
 REQUIRED_WORKFLOWS = (

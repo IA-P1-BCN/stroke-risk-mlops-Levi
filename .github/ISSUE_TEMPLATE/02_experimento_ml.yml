@@ -10,7 +10,8 @@ body:
         Recuerda las reglas del briefing:
         - El dataset tiene ~5 % de positivos: prioriza **Recall** de la clase positiva sin hundir la precisión, junto con **F1** y **AUC-ROC**.
         - El modelo y el umbral se eligen con **validación**; el conjunto de **test se mira una sola vez**.
-        - Si la brecha train-test supera **5 puntos**, es una señal de alarma que hay que explicar.
+        - Durante los experimentos se vigila la brecha **train-val**; si supera **5 puntos**, es una señal de alarma que hay que explicar.
+        - La brecha **train-test** se calcula una sola vez, en la evaluación final sobre test (Hito 5).
 
   - type: dropdown
     id: hito
@@ -75,9 +76,9 @@ body:
   - type: checkboxes
     id: control_brecha
     attributes:
-      label: Control de brecha Train-Test (> 5 puntos) y buenas prácticas
+      label: Control de brecha Train-Val (> 5 puntos) y buenas prácticas
       options:
-        - label: La diferencia entre train y validación/test es <= 5 puntos (o se adjunta explicación técnica si supera 5 puntos).
+        - label: La diferencia entre train y validación es <= 5 puntos (o se adjunta explicación técnica si supera 5 puntos).
           required: true
         - label: El modelo y el umbral se han seleccionado usando validación (sin ajustar mirando test).
           required: true
