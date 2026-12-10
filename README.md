@@ -12,7 +12,7 @@ Entrega final: **2026-12-17** ([ADR-006](obsidian-vault/01_ADR/ADR-006_Ajuste_Ca
 | Hito | Fecha | Contenido | Estado |
 |---|---|---|---|
 | 1 | 2026-12-10 | Repositorio, Kanban, EDA corto, preprocesado y baseline `scikit-learn` | ✅ Completado (EDA, preprocesado, baseline y CV) |
-| 2 | 2026-12-12 | Red neuronal densa en Keras, desbalance y control de overfitting | ⏳ Pendiente |
+| 2 | 2026-12-12 | Red neuronal densa en Keras, desbalance y control de overfitting | 🔄 En curso (red densa Keras y comparativa de desbalance hechas) |
 | 3 | 2026-12-13 | ≥ 5 experimentos en MLflow, regla de selección y evaluación única en test | ⏳ Pendiente |
 | 4 | 2026-12-15 | API FastAPI (`/health`, `/predict`), tests, Docker, BD y Render | ⏳ Pendiente |
 | 5 | 2026-12-17 | Informe de rendimiento en test, README final y demo | ⏳ Pendiente |
@@ -35,7 +35,9 @@ Entrega final: **2026-12-17** ([ADR-006](obsidian-vault/01_ADR/ADR-006_Ajuste_Ca
 │   ├── preprocesado.py         # limpieza, split estratificado 70/15/15 y ColumnTransformer
 │   ├── metricas.py             # métricas homogéneas, umbral óptimo en val y control de brecha
 │   ├── baseline.py             # modelo baseline LogisticRegression (scikit-learn)
-│   └── validacion_cruzada.py   # StratifiedKFold (k=5) sin data leakage sobre desarrollo
+│   ├── validacion_cruzada.py   # StratifiedKFold (k=5) sin data leakage sobre desarrollo
+│   ├── red_neuronal.py         # red neuronal densa en Keras (MLP) y comparativa con baseline
+│   └── desbalance.py           # comparativa de 4 estrategias frente al desbalance en validación
 ├── api/                        # FastAPI (Hito 4)
 ├── modelos/                    # modelo, preprocesador y configuración serializados
 ├── scripts/

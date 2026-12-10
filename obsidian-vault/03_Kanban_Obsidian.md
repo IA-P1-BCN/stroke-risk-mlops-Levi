@@ -6,8 +6,6 @@ kanban-plugin: basic
 
 ## Por Hacer
 
-- [ ] **Hito 2 · 🟢 Esencial · 📅 2026-12-12:** Construir primera red neuronal densa con Keras y compararla en tabla contra el baseline #hito-2 #esencial
-- [ ] **Hito 2 · 🟢 Esencial · 📅 2026-12-12:** Aplicar y justificar tratamiento del desbalance (`class_weight`, sobremuestreo en train o ajuste de umbral en validación) ([[01_ADR/ADR-001_Estrategia_Desbalance_5_Porciento|ADR-001]]) #hito-2 #esencial
 - [ ] **Hito 2 · 🟢 Esencial · 📅 2026-12-12:** Controlar overfitting en validación (curvas de pérdida, EarlyStopping, Dropout) y vigilar brecha >5 puntos #hito-2 #esencial
 - [ ] **Hito 2 · 🟡 Medio · 📅 2026-12-12:** Ajuste de hiperparámetros con Optuna / KerasTuner #hito-2 #medio
 - [ ] **Hito 3 · 🟢 Esencial · 📅 2026-12-13:** Registrar >= 5 experimentos en MLflow con parámetros, métricas homogéneas y paquete completo (modelo, preprocesado, config) ([[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003]]) #hito-3 #esencial
@@ -38,6 +36,8 @@ kanban-plugin: basic
 - [x] **Hito 1 · 🟢 Esencial · 📅 2026-12-10:** Implementar `src/preprocesado.py` reutilizable (sin data leakage) #hito-1 #esencial
 - [x] **Hito 1 · 🟢 Esencial · 📅 2026-12-10:** Entrenar baseline con scikit-learn (p. ej. Regresión Logística) con métricas homogéneas ([[01_ADR/ADR-002_Eleccion_Metricas_Recall_AUC|ADR-002]]) #hito-1 #esencial
 - [x] **Hito 1 · 🟡 Medio · 📅 2026-12-10:** Validación cruzada para el baseline de scikit-learn #hito-1 #medio
+- [x] **Hito 2 · 🟢 Esencial · 📅 2026-12-12:** Construir primera red neuronal densa con Keras y compararla en tabla contra el baseline #hito-2 #esencial
+- [x] **Hito 2 · 🟢 Esencial · 📅 2026-12-12:** Aplicar y justificar tratamiento del desbalance (`class_weight`, sobremuestreo en train o ajuste de umbral en validación) ([[01_ADR/ADR-001_Estrategia_Desbalance_5_Porciento|ADR-001]]) #hito-2 #esencial
 
 
 
