@@ -1,0 +1,171 @@
+{
+  "modelo": "LogisticRegression",
+  "hiperparametros": {
+    "C": 1.0,
+    "max_iter": 1000,
+    "class_weight": "balanced",
+    "random_state": 42
+  },
+  "umbral_default": 0.5,
+  "umbral_optimo": 0.7,
+  "n_train": 3486,
+  "n_val": 747,
+  "n_test_reservado": 748,
+  "feature_names": [
+    "age",
+    "avg_glucose_level",
+    "bmi",
+    "hypertension",
+    "heart_disease",
+    "gender_Female",
+    "gender_Male",
+    "ever_married_No",
+    "ever_married_Yes",
+    "work_type_Govt_job",
+    "work_type_Private",
+    "work_type_Self-employed",
+    "work_type_children",
+    "Residence_type_Rural",
+    "Residence_type_Urban",
+    "smoking_status_Unknown",
+    "smoking_status_formerly smoked",
+    "smoking_status_never smoked",
+    "smoking_status_smokes"
+  ],
+  "metricas_train_default": {
+    "recall": 0.8218390804597702,
+    "precision": 0.1414441147378833,
+    "f1": 0.24135021097046414,
+    "auc_roc": 0.8509894358376368,
+    "umbral": 0.5,
+    "tn": 2444,
+    "fp": 868,
+    "fn": 31,
+    "tp": 143
+  },
+  "metricas_val_default": {
+    "recall": 0.7297297297297297,
+    "precision": 0.1267605633802817,
+    "f1": 0.216,
+    "auc_roc": 0.820746098210887,
+    "umbral": 0.5,
+    "tn": 524,
+    "fp": 186,
+    "fn": 10,
+    "tp": 27
+  },
+  "metricas_train_optimo": {
+    "recall": 0.6091954022988506,
+    "precision": 0.1811965811965812,
+    "f1": 0.27931488801054016,
+    "auc_roc": 0.8509894358376368,
+    "umbral": 0.7,
+    "tn": 2833,
+    "fp": 479,
+    "fn": 68,
+    "tp": 106
+  },
+  "metricas_val_optimo": {
+    "recall": 0.5675675675675675,
+    "precision": 0.1810344827586207,
+    "f1": 0.27450980392156865,
+    "auc_roc": 0.820746098210887,
+    "umbral": 0.7,
+    "tn": 615,
+    "fp": 95,
+    "fn": 16,
+    "tp": 21
+  },
+  "brecha_default": {
+    "brecha_recall": 0.09210935073004045,
+    "brecha_precision": 0.014683551357601604,
+    "brecha_f1": 0.025350210970464138,
+    "brecha_auc_roc": 0.0302433376267498,
+    "alerta_overfitting": true
+  },
+  "brecha_optimo": {
+    "brecha_recall": 0.041627834731283064,
+    "brecha_precision": 0.0001620984379605006,
+    "brecha_f1": 0.004805084088971512,
+    "brecha_auc_roc": 0.0302433376267498,
+    "alerta_overfitting": false
+  },
+  "coeficientes_top": [
+    {
+      "feature": "age",
+      "coeficiente": 1.8348744736930616
+    },
+    {
+      "feature": "work_type_children",
+      "coeficiente": 1.6471184248914015
+    },
+    {
+      "feature": "work_type_Govt_job",
+      "coeficiente": -0.8187261486010724
+    },
+    {
+      "feature": "work_type_Self-employed",
+      "coeficiente": -0.722902256845771
+    },
+    {
+      "feature": "hypertension",
+      "coeficiente": 0.6155915735817822
+    },
+    {
+      "feature": "work_type_Private",
+      "coeficiente": -0.42195998009565694
+    },
+    {
+      "feature": "smoking_status_never smoked",
+      "coeficiente": -0.40984372145295267
+    },
+    {
+      "feature": "ever_married_No",
+      "coeficiente": -0.2832957499193752
+    },
+    {
+      "feature": "gender_Male",
+      "coeficiente": -0.27595085588249674
+    },
+    {
+      "feature": "smoking_status_smokes",
+      "coeficiente": 0.24758576746501484
+    },
+    {
+      "feature": "heart_disease",
+      "coeficiente": 0.19167327698236158
+    },
+    {
+      "feature": "avg_glucose_level",
+      "coeficiente": 0.1869129533704393
+    },
+    {
+      "feature": "bmi",
+      "coeficiente": 0.18043415395312917
+    },
+    {
+      "feature": "Residence_type_Rural",
+      "coeficiente": -0.1623338068760184
+    },
+    {
+      "feature": "Residence_type_Urban",
+      "coeficiente": -0.1541361537750851
+    },
+    {
+      "feature": "smoking_status_formerly smoked",
+      "coeficiente": -0.08651003404229847
+    },
+    {
+      "feature": "smoking_status_Unknown",
+      "coeficiente": -0.06770197262086682
+    },
+    {
+      "feature": "gender_Female",
+      "coeficiente": -0.04051910476860677
+    },
+    {
+      "feature": "ever_married_Yes",
+      "coeficiente": -0.0331742107317319
+    }
+  ]
+}

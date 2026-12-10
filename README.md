@@ -11,7 +11,7 @@ Entrega final: **2026-12-17** ([ADR-006](obsidian-vault/01_ADR/ADR-006_Ajuste_Ca
 
 | Hito | Fecha | Contenido | Estado |
 |---|---|---|---|
-| 1 | 2026-12-10 | Repositorio, Kanban, EDA corto, preprocesado y baseline `scikit-learn` | 🔄 En curso (EDA y `src/preprocesado.py` hechos) |
+| 1 | 2026-12-10 | Repositorio, Kanban, EDA corto, preprocesado y baseline `scikit-learn` | ✅ Completado (EDA, preprocesado, baseline y CV) |
 | 2 | 2026-12-12 | Red neuronal densa en Keras, desbalance y control de overfitting | ⏳ Pendiente |
 | 3 | 2026-12-13 | ≥ 5 experimentos en MLflow, regla de selección y evaluación única en test | ⏳ Pendiente |
 | 4 | 2026-12-15 | API FastAPI (`/health`, `/predict`), tests, Docker, BD y Render | ⏳ Pendiente |
@@ -30,9 +30,12 @@ Entrega final: **2026-12-17** ([ADR-006](obsidian-vault/01_ADR/ADR-006_Ajuste_Ca
 ```
 ├── data/                       # stroke_dataset.csv (no versionado)
 ├── notebooks/
-│   └── 01_eda_y_modelos.ipynb  # EDA corto (Hito 1)
+│   └── 01_eda_y_modelos.ipynb  # EDA corto, baseline y CV (Hito 1)
 ├── src/
-│   └── preprocesado.py         # limpieza, split estratificado 70/15/15 y ColumnTransformer
+│   ├── preprocesado.py         # limpieza, split estratificado 70/15/15 y ColumnTransformer
+│   ├── metricas.py             # métricas homogéneas, umbral óptimo en val y control de brecha
+│   ├── baseline.py             # modelo baseline LogisticRegression (scikit-learn)
+│   └── validacion_cruzada.py   # StratifiedKFold (k=5) sin data leakage sobre desarrollo
 ├── api/                        # FastAPI (Hito 4)
 ├── modelos/                    # modelo, preprocesador y configuración serializados
 ├── scripts/

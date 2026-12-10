@@ -17,7 +17,7 @@ tags: [moc, ictus, mlops, indice]
 ## 🗺️ Navegación rápida de la bóveda
 
 - 📋 **Tablero de trabajo:** [[03_Kanban_Obsidian|Tablero Kanban (Hitos 1–5 y Niveles 🟢/🟡/🟠)]] · [GitHub Project V2 (#76)](https://github.com/orgs/IA-P1-BCN/projects/76)
-- ☀️ **Daily Stand-ups:** [[04_Daily_Standups/00_Planificacion_Diaria_2026-12-08_a_2026-12-17|Planificación diaria y rutinas (10 días hasta 2026-12-17)]] · [[04_Daily_Standups/2026-12-09_Daily_Standup|Registro diario (2026-12-09)]] · [[99_Templates/Tpl_Daily_Standup|Plantilla Daily Stand-up]]
+- ☀️ **Daily Stand-ups:** [[04_Daily_Standups/00_Planificacion_Diaria_2026-12-08_a_2026-12-17|Planificación diaria y rutinas (10 días hasta 2026-12-17)]] · [[04_Daily_Standups/2026-12-09_Daily_Standup|Registro diario (2026-12-09)]] · [[04_Daily_Standups/2026-12-10_Daily_Standup|Registro diario (2026-12-10)]] · [[99_Templates/Tpl_Daily_Standup|Plantilla Daily Stand-up]]
 - 🧪 **Bitácora de experimentos:** [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|Plantilla de Experimento MLflow]]
 - 🏛️ **Registros de Decisión (ADR):**
   - [[01_ADR/_Plantilla_ADR|Plantilla ADR]]
@@ -79,7 +79,7 @@ tags: [moc, ictus, mlops, indice]
 
 | Carpeta / Archivo | Propósito según briefing | Enlace |
 |---|---|---|
-| `src/` | Preprocesado reutilizable (`preprocesado.py`) y entrenamiento + MLflow (`train.py`) | [../src/](../src/) |
+| `src/` | Preprocesado (`preprocesado.py`), métricas (`metricas.py`), baseline (`baseline.py`), CV (`validacion_cruzada.py`) y entrenamiento + MLflow (`train.py`) | [../src/](../src/) |
 | `api/` | Servicio FastAPI (`/health`, `/predict`) o app Streamlit | [../api/](../api/) |
 | `notebooks/` | Exploración y prototipado inicial (`01_eda_y_modelos.ipynb`) | [../notebooks/](../notebooks/) |
 | `modelos/` | Paquete guardado del modelo final, preprocesado y configuración | [../modelos/](../modelos/) |
