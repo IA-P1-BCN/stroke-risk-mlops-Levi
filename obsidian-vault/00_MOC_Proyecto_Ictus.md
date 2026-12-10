@@ -18,7 +18,7 @@ tags: [moc, ictus, mlops, indice]
 
 - 📋 **Tablero de trabajo:** [[03_Kanban_Obsidian|Tablero Kanban (Hitos 1–5 y Niveles 🟢/🟡/🟠)]] · [GitHub Project V2 (#76)](https://github.com/orgs/IA-P1-BCN/projects/76)
 - ☀️ **Daily Stand-ups:** [[04_Daily_Standups/00_Planificacion_Diaria_2026-12-08_a_2026-12-17|Planificación diaria y rutinas (10 días hasta 2026-12-17)]] · [[04_Daily_Standups/2026-12-09_Daily_Standup|Registro diario (2026-12-09)]] · [[04_Daily_Standups/2026-12-10_Daily_Standup|Registro diario (2026-12-10)]] · [[99_Templates/Tpl_Daily_Standup|Plantilla Daily Stand-up]]
-- 🧪 **Bitácora de experimentos:** [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|Plantilla de Experimento MLflow]]
+- 🧪 **Bitácora de experimentos:** [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|Plantilla de Experimento MLflow]] · [[02_Bitacora_Experimentos/EXP-01_Hito2_Keras_y_Desbalance|EXP-01: Red Keras y tratamiento del desbalance (Hito 2)]]
 - 🏛️ **Registros de Decisión (ADR):**
   - [[01_ADR/_Plantilla_ADR|Plantilla ADR]]
   - [[01_ADR/ADR-001_Estrategia_Desbalance_5_Porciento|ADR-001: Estrategia frente al desbalance (~5% positivos)]]

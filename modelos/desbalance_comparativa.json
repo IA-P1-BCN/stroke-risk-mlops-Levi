@@ -1,0 +1,153 @@
+{
+  "estrategia_recomendada": "class_weight",
+  "justificacion": "Se recomienda 'class_weight' en validación porque ninguna estrategia evitó la alerta de overfitting, por lo que se aplica fallback priorizando precisión mínima en validación (>= 0.15). Alcanzó val_recall=0.6486, val_precision=0.1579, val_f1=0.2540 y val_auc_roc=0.8131 con umbral=0.66 (brecha_recall=0.0697, brecha_auc_roc=0.0484). Frente a 'sin_tratamiento' (val_recall=0.0000, val_precision=0.0000, val_auc_roc=0.8239), el tratamiento del desbalance se evalúa exclusivamente sobre validación manteniendo intacto el conjunto de test.",
+  "n_train_original": 3486,
+  "n_val": 747,
+  "n_test_reservado": 748,
+  "resultados": [
+    {
+      "estrategia": "sin_tratamiento",
+      "n_train_efectivo": 3486,
+      "positivos_train_efectivo": 174,
+      "umbral_evaluado": 0.5,
+      "metricas_train": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "auc_roc": 0.8746633627630629,
+        "umbral": 0.5,
+        "tn": 3312,
+        "fp": 0,
+        "fn": 174,
+        "tp": 0
+      },
+      "metricas_val": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "auc_roc": 0.823943661971831,
+        "umbral": 0.5,
+        "tn": 710,
+        "fp": 0,
+        "fn": 37,
+        "tp": 0
+      },
+      "brecha": {
+        "brecha_recall": 0.0,
+        "brecha_precision": 0.0,
+        "brecha_f1": 0.0,
+        "brecha_auc_roc": 0.05071970079123189,
+        "alerta_overfitting": true
+      },
+      "epocas_entrenadas": 50
+    },
+    {
+      "estrategia": "class_weight",
+      "n_train_efectivo": 3486,
+      "positivos_train_efectivo": 174,
+      "umbral_evaluado": 0.6599999999999999,
+      "metricas_train": {
+        "recall": 0.7183908045977011,
+        "precision": 0.17705382436260622,
+        "f1": 0.2840909090909091,
+        "auc_roc": 0.8614651007829418,
+        "umbral": 0.6599999999999999,
+        "tn": 2731,
+        "fp": 581,
+        "fn": 49,
+        "tp": 125
+      },
+      "metricas_val": {
+        "recall": 0.6486486486486487,
+        "precision": 0.15789473684210525,
+        "f1": 0.25396825396825395,
+        "auc_roc": 0.8130567186905215,
+        "umbral": 0.6599999999999999,
+        "tn": 582,
+        "fp": 128,
+        "fn": 13,
+        "tp": 24
+      },
+      "brecha": {
+        "brecha_recall": 0.06974215594905242,
+        "brecha_precision": 0.019159087520500967,
+        "brecha_f1": 0.030122655122655162,
+        "brecha_auc_roc": 0.048408382092420266,
+        "alerta_overfitting": true
+      },
+      "epocas_entrenadas": 21
+    },
+    {
+      "estrategia": "sobremuestreo_train",
+      "n_train_efectivo": 6624,
+      "positivos_train_efectivo": 3312,
+      "umbral_evaluado": 0.705,
+      "metricas_train": {
+        "recall": 0.7816091954022989,
+        "precision": 0.24504504504504504,
+        "f1": 0.3731138545953361,
+        "auc_roc": 0.9178518379699039,
+        "umbral": 0.705,
+        "tn": 2893,
+        "fp": 419,
+        "fn": 38,
+        "tp": 136
+      },
+      "metricas_val": {
+        "recall": 0.4594594594594595,
+        "precision": 0.1588785046728972,
+        "f1": 0.2361111111111111,
+        "auc_roc": 0.770917396269509,
+        "umbral": 0.705,
+        "tn": 620,
+        "fp": 90,
+        "fn": 20,
+        "tp": 17
+      },
+      "brecha": {
+        "brecha_recall": 0.3221497359428394,
+        "brecha_precision": 0.08616654037214785,
+        "brecha_f1": 0.13700274348422498,
+        "brecha_auc_roc": 0.14693444170039494,
+        "alerta_overfitting": true
+      },
+      "epocas_entrenadas": 34
+    },
+    {
+      "estrategia": "ajuste_umbral_val",
+      "n_train_efectivo": 3486,
+      "positivos_train_efectivo": 174,
+      "umbral_evaluado": 0.135,
+      "metricas_train": {
+        "recall": 0.6379310344827587,
+        "precision": 0.23173277661795408,
+        "f1": 0.33996937212863704,
+        "auc_roc": 0.8746633627630629,
+        "umbral": 0.135,
+        "tn": 2944,
+        "fp": 368,
+        "fn": 63,
+        "tp": 111
+      },
+      "metricas_val": {
+        "recall": 0.5945945945945946,
+        "precision": 0.1981981981981982,
+        "f1": 0.2972972972972973,
+        "auc_roc": 0.823943661971831,
+        "umbral": 0.135,
+        "tn": 621,
+        "fp": 89,
+        "fn": 15,
+        "tp": 22
+      },
+      "brecha": {
+        "brecha_recall": 0.04333643988816405,
+        "brecha_precision": 0.03353457841975588,
+        "brecha_f1": 0.042672074831339724,
+        "brecha_auc_roc": 0.05071970079123189,
+        "alerta_overfitting": true
+      },
+      "epocas_entrenadas": 50
+    }
+  ]
+}
