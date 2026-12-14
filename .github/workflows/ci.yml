@@ -47,7 +47,7 @@ jobs:
         run: |
           sed 's/\[[^]]*\]//' requirements.txt > "$CONSTRAINTS"
           python -m pip install --upgrade pip
-          pip install -c "$CONSTRAINTS" ruff mypy pandas-stubs pytest pandas numpy scikit-learn joblib
+          pip install -c "$CONSTRAINTS" ruff mypy pandas-stubs pytest pandas numpy scikit-learn joblib optuna
 
       - name: Linter (ruff check)
         run: ruff check . --output-format=github
@@ -80,7 +80,7 @@ jobs:
         run: |
           sed 's/\[[^]]*\]//' requirements.txt > "$CONSTRAINTS"
           python -m pip install --upgrade pip
-          pip install -c "$CONSTRAINTS" pytest pytest-cov pandas numpy scikit-learn joblib tensorflow
+          pip install -c "$CONSTRAINTS" pytest pytest-cov pandas numpy scikit-learn joblib tensorflow optuna
           pip check
 
       - name: Ejecutar pytest con cobertura
