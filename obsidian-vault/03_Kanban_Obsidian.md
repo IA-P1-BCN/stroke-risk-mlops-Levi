@@ -6,8 +6,6 @@ kanban-plugin: basic
 
 ## Por Hacer
 
-- [ ] **Hito 4 · 🟢 Esencial · 📅 2026-12-15:** Implementar API FastAPI (`/health`, `/predict`) o app Streamlit en local consumiendo el paquete de `modelos/` #hito-4 #esencial
-- [ ] **Hito 4 · 🟡 Medio · 📅 2026-12-15:** Tests unitarios con `pytest` para preprocesado y endpoint `/predict` #hito-4 #medio
 - [ ] **Hito 4 · 🟠 Avanzado · 📅 2026-12-15:** Dockerizar la API FastAPI #hito-4 #avanzado
 - [ ] **Hito 4 · 🟠 Avanzado · 📅 2026-12-15:** Guardar en base de datos los datos introducidos y las predicciones #hito-4 #avanzado
 - [ ] **Hito 4 · 🟠 Avanzado · 📅 2026-12-15:** Desplegar el servicio en un servidor público (p. ej. Render) #hito-4 #avanzado
@@ -38,6 +36,8 @@ kanban-plugin: basic
 - [x] **Hito 3 · 🟢 Esencial · 📅 2026-12-13:** Registrar >= 5 experimentos en MLflow con parámetros, métricas homogéneas y paquete completo (modelo, preprocesado, config) ([[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003]]) #hito-3 #esencial
 - [x] **Hito 3 · 🟢 Esencial · 📅 2026-12-13:** Aplicar y documentar la regla de selección (bitácora MLflow con [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|la plantilla]]) y evaluar el modelo elegido en test UNA sola vez #hito-3 #esencial
 - [x] **Hito 3 · 🟡 Medio · 📅 2026-12-13:** Trazabilidad de búsqueda de hiperparámetros en MLflow #hito-3 #medio
+- [x] **Hito 4 · 🟢 Esencial · 📅 2026-12-14:** Implementar API FastAPI (`/health`, `/predict`) o app Streamlit en local consumiendo el paquete de `modelos/` #hito-4 #esencial
+- [x] **Hito 4 · 🟡 Medio · 📅 2026-12-14:** Tests unitarios con `pytest` para preprocesado y endpoint `/predict` #hito-4 #medio
 
 
 

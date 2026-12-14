@@ -14,7 +14,7 @@ Entrega final: **2026-12-17** ([ADR-006](obsidian-vault/01_ADR/ADR-006_Ajuste_Ca
 | 1 | 2026-12-10 | Repositorio, Kanban, EDA corto, preprocesado y baseline `scikit-learn` | ✅ Completado (EDA, preprocesado, baseline y CV) |
 | 2 | 2026-12-12 | Red neuronal densa en Keras, desbalance y control de overfitting | ✅ Completado (red Keras, desbalance, regularización y Optuna — Gate 1) |
 | 3 | 2026-12-13 | ≥ 5 experimentos en MLflow, regla de selección y evaluación única en test | ✅ Completado (5 runs + 10 trials Optuna en MLflow, selección ADR-003 y test único) |
-| 4 | 2026-12-15 | API FastAPI (`/health`, `/predict`), tests, Docker, BD y Render | ⏳ Pendiente |
+| 4 | 2026-12-15 | API FastAPI (`/health`, `/predict`), tests, Docker, BD y Render | 🔄 En curso (API FastAPI y tests `pytest` completados — Gate 2; Docker/BD/Render el 2026-12-15) |
 | 5 | 2026-12-17 | Informe de rendimiento en test, README final y demo | ⏳ Pendiente |
 
 ## Datos
@@ -40,12 +40,13 @@ Entrega final: **2026-12-17** ([ADR-006](obsidian-vault/01_ADR/ADR-006_Ajuste_Ca
 │   ├── desbalance.py           # comparativa de 4 estrategias frente al desbalance en validación
 │   ├── tuning.py               # búsqueda de hiperparámetros con Optuna y control de overfitting
 │   └── train.py                # pipeline MLflow (≥ 5 runs + Optuna anidado), selección ADR-003 y test único
-├── api/                        # FastAPI (Hito 4)
+├── api/
+│   └── app.py                  # API FastAPI (/health y /predict) consumiendo modelos/
 ├── modelos/                    # modelo_final.keras, preprocesador.joblib, config.json y resúmenes JSON
 ├── scripts/
 │   ├── download_data.py        # descarga reproducible del dataset
 │   └── bootstrap_*.{py,sh}     # creación de labels, milestones, backlog y Project
-├── tests/                      # pytest
+├── tests/                      # pytest (preprocesado, baseline, Keras, Optuna, MLflow y API)
 ├── obsidian-vault/             # ADRs, Kanban, Daily Stand-ups y bitácora de experimentos
 ├── docs/briefing_ictus_alumnos.md
 ├── requirements.txt
@@ -91,6 +92,21 @@ python -m src.train
 
 # Inspeccionar experimentos y artefactos en la interfaz de MLflow:
 mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+
+### Servicio local con FastAPI (`api/app.py`)
+
+```bash
+# Arrancar el servicio en local cargando modelos/
+uvicorn api.app:app --host 127.0.0.1 --port 8000
+
+# Comprobar salud del servicio y paquete cargado
+curl http://127.0.0.1:8000/health
+
+# Realizar una predicción de ejemplo
+curl -X POST http://127.0.0.1:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"gender":"Male","age":67.0,"hypertension":0,"heart_disease":1,"ever_married":"Yes","work_type":"Private","Residence_type":"Urban","avg_glucose_level":228.69,"bmi":36.6,"smoking_status":"formerly smoked"}'
 ```
 
 ## Calidad y tests
