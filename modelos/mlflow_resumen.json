@@ -1,0 +1,235 @@
+{
+  "experiment_name": "ictus-clasificacion",
+  "total_runs": 5,
+  "ganador_run_id": "d554c96403374125ab84c1ab0c27331e",
+  "ganador_run_name": "05_keras_mlp_optuna_best",
+  "candidatos": [
+    {
+      "run_id": "e8967c8133af4da1839771bd1c136c8d",
+      "run_name": "01_baseline_logreg_balanced",
+      "model_type": "baseline_sklearn",
+      "imbalance_strategy": "class_weight_balanced_y_umbral",
+      "decision_threshold": 0.7,
+      "params": {
+        "C": 1.0,
+        "max_iter": 1000,
+        "class_weight": "balanced"
+      },
+      "metricas_train": {
+        "recall": 0.6091954022988506,
+        "precision": 0.1811965811965812,
+        "f1": 0.27931488801054016,
+        "auc_roc": 0.8509894358376368,
+        "umbral": 0.7,
+        "tn": 2833,
+        "fp": 479,
+        "fn": 68,
+        "tp": 106
+      },
+      "metricas_val": {
+        "recall": 0.5675675675675675,
+        "precision": 0.1810344827586207,
+        "f1": 0.27450980392156865,
+        "auc_roc": 0.820746098210887,
+        "umbral": 0.7,
+        "tn": 615,
+        "fp": 95,
+        "fn": 16,
+        "tp": 21
+      },
+      "brecha_val": {
+        "brecha_recall": 0.041627834731283064,
+        "brecha_precision": 0.0001620984379605006,
+        "brecha_f1": 0.004805084088971512,
+        "brecha_auc_roc": 0.0302433376267498,
+        "alerta_overfitting": false
+      }
+    },
+    {
+      "run_id": "18436152b0794b6db0066c247d1e05ee",
+      "run_name": "02_keras_mlp_sin_class_weight",
+      "model_type": "keras_mlp",
+      "imbalance_strategy": "ajuste_umbral_val",
+      "decision_threshold": 0.135,
+      "params": {
+        "hidden_layers": "[32, 16]",
+        "dropout_rate": 0.3,
+        "l2_reg": 0.001,
+        "learning_rate": 0.001,
+        "batch_size": 32,
+        "early_stopping_patience": 10,
+        "epochs_trained": 50,
+        "usar_class_weight": false
+      },
+      "metricas_train": {
+        "recall": 0.6379310344827587,
+        "precision": 0.23173277661795408,
+        "f1": 0.33996937212863704,
+        "auc_roc": 0.8746633627630629,
+        "umbral": 0.135,
+        "tn": 2944,
+        "fp": 368,
+        "fn": 63,
+        "tp": 111
+      },
+      "metricas_val": {
+        "recall": 0.5945945945945946,
+        "precision": 0.1981981981981982,
+        "f1": 0.2972972972972973,
+        "auc_roc": 0.823943661971831,
+        "umbral": 0.135,
+        "tn": 621,
+        "fp": 89,
+        "fn": 15,
+        "tp": 22
+      },
+      "brecha_val": {
+        "brecha_recall": 0.04333643988816405,
+        "brecha_precision": 0.03353457841975588,
+        "brecha_f1": 0.042672074831339724,
+        "brecha_auc_roc": 0.05071970079123189,
+        "alerta_overfitting": true
+      }
+    },
+    {
+      "run_id": "c9e330be2cf748c29d46e8a7db0491b9",
+      "run_name": "03_keras_mlp_class_weight",
+      "model_type": "keras_mlp",
+      "imbalance_strategy": "class_weight_y_umbral",
+      "decision_threshold": 0.6599999999999999,
+      "params": {
+        "hidden_layers": "[32, 16]",
+        "dropout_rate": 0.3,
+        "l2_reg": 0.001,
+        "learning_rate": 0.001,
+        "batch_size": 32,
+        "early_stopping_patience": 10,
+        "epochs_trained": 21,
+        "usar_class_weight": true
+      },
+      "metricas_train": {
+        "recall": 0.7183908045977011,
+        "precision": 0.17705382436260622,
+        "f1": 0.2840909090909091,
+        "auc_roc": 0.8614651007829418,
+        "umbral": 0.6599999999999999,
+        "tn": 2731,
+        "fp": 581,
+        "fn": 49,
+        "tp": 125
+      },
+      "metricas_val": {
+        "recall": 0.6486486486486487,
+        "precision": 0.15789473684210525,
+        "f1": 0.25396825396825395,
+        "auc_roc": 0.8130567186905215,
+        "umbral": 0.6599999999999999,
+        "tn": 582,
+        "fp": 128,
+        "fn": 13,
+        "tp": 24
+      },
+      "brecha_val": {
+        "brecha_recall": 0.06974215594905242,
+        "brecha_precision": 0.019159087520500967,
+        "brecha_f1": 0.030122655122655162,
+        "brecha_auc_roc": 0.048408382092420266,
+        "alerta_overfitting": true
+      }
+    },
+    {
+      "run_id": "8b55cb6ca67344e591f785b31b889be8",
+      "run_name": "04_keras_mlp_profunda_reg",
+      "model_type": "keras_mlp",
+      "imbalance_strategy": "class_weight_y_umbral",
+      "decision_threshold": 0.625,
+      "params": {
+        "hidden_layers": "[64, 32, 16]",
+        "dropout_rate": 0.4,
+        "l2_reg": 0.002,
+        "learning_rate": 0.0008,
+        "batch_size": 32,
+        "early_stopping_patience": 10,
+        "epochs_trained": 29,
+        "usar_class_weight": true
+      },
+      "metricas_train": {
+        "recall": 0.764367816091954,
+        "precision": 0.17662682602921648,
+        "f1": 0.28694714131607335,
+        "auc_roc": 0.8680069687378533,
+        "umbral": 0.625,
+        "tn": 2692,
+        "fp": 620,
+        "fn": 41,
+        "tp": 133
+      },
+      "metricas_val": {
+        "recall": 0.6756756756756757,
+        "precision": 0.15337423312883436,
+        "f1": 0.25,
+        "auc_roc": 0.805824133993148,
+        "umbral": 0.625,
+        "tn": 572,
+        "fp": 138,
+        "fn": 12,
+        "tp": 25
+      },
+      "brecha_val": {
+        "brecha_recall": 0.08869214041627838,
+        "brecha_precision": 0.02325259290038212,
+        "brecha_f1": 0.03694714131607335,
+        "brecha_auc_roc": 0.06218283474470532,
+        "alerta_overfitting": true
+      }
+    },
+    {
+      "run_id": "d554c96403374125ab84c1ab0c27331e",
+      "run_name": "05_keras_mlp_optuna_best",
+      "model_type": "keras_mlp",
+      "imbalance_strategy": "ajuste_umbral_val",
+      "decision_threshold": 0.10999999999999999,
+      "params": {
+        "hidden_layers": "[64, 8, 16]",
+        "dropout_rate": 0.5,
+        "l2_reg": 0.00010325337616482048,
+        "learning_rate": 0.000972452858588182,
+        "batch_size": 16,
+        "early_stopping_patience": 8,
+        "epochs_trained": 13,
+        "usar_class_weight": false,
+        "optuna_n_trials": 10,
+        "optuna_best_trial": 8
+      },
+      "metricas_train": {
+        "recall": 0.6839080459770115,
+        "precision": 0.1781437125748503,
+        "f1": 0.2826603325415677,
+        "auc_roc": 0.8497712949081015,
+        "umbral": 0.10999999999999999,
+        "tn": 2763,
+        "fp": 549,
+        "fn": 55,
+        "tp": 119
+      },
+      "metricas_val": {
+        "recall": 0.6756756756756757,
+        "precision": 0.17123287671232876,
+        "f1": 0.273224043715847,
+        "auc_roc": 0.8185763228016749,
+        "umbral": 0.10999999999999999,
+        "tn": 589,
+        "fp": 121,
+        "fn": 12,
+        "tp": 25
+      },
+      "brecha_val": {
+        "brecha_recall": 0.008232370301335834,
+        "brecha_precision": 0.0069108358625215305,
+        "brecha_f1": 0.009436288825720673,
+        "brecha_auc_roc": 0.031194972106426633,
+        "alerta_overfitting": false
+      }
+    }
+  ]
+}
