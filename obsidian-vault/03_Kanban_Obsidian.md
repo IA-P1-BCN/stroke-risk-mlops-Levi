@@ -6,8 +6,6 @@ kanban-plugin: basic
 
 ## Por Hacer
 
-- [ ] **Hito 2 · 🟢 Esencial · 📅 2026-12-12:** Controlar overfitting en validación (curvas de pérdida, EarlyStopping, Dropout) y vigilar brecha >5 puntos #hito-2 #esencial
-- [ ] **Hito 2 · 🟡 Medio · 📅 2026-12-12:** Ajuste de hiperparámetros con Optuna / KerasTuner #hito-2 #medio
 - [ ] **Hito 3 · 🟢 Esencial · 📅 2026-12-13:** Registrar >= 5 experimentos en MLflow con parámetros, métricas homogéneas y paquete completo (modelo, preprocesado, config) ([[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003]]) #hito-3 #esencial
 - [ ] **Hito 3 · 🟢 Esencial · 📅 2026-12-13:** Aplicar y documentar la regla de selección (bitácora MLflow con [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|la plantilla]]) y evaluar el modelo elegido en test UNA sola vez #hito-3 #esencial
 - [ ] **Hito 3 · 🟡 Medio · 📅 2026-12-13:** Trazabilidad de búsqueda de hiperparámetros en MLflow #hito-3 #medio
@@ -38,6 +36,8 @@ kanban-plugin: basic
 - [x] **Hito 1 · 🟡 Medio · 📅 2026-12-10:** Validación cruzada para el baseline de scikit-learn #hito-1 #medio
 - [x] **Hito 2 · 🟢 Esencial · 📅 2026-12-12:** Construir primera red neuronal densa con Keras y compararla en tabla contra el baseline #hito-2 #esencial
 - [x] **Hito 2 · 🟢 Esencial · 📅 2026-12-12:** Aplicar y justificar tratamiento del desbalance (`class_weight`, sobremuestreo en train o ajuste de umbral en validación) ([[01_ADR/ADR-001_Estrategia_Desbalance_5_Porciento|ADR-001]]) #hito-2 #esencial
+- [x] **Hito 2 · 🟢 Esencial · 📅 2026-12-12:** Controlar overfitting en validación (curvas de pérdida, EarlyStopping, Dropout) y vigilar brecha >5 puntos #hito-2 #esencial
+- [x] **Hito 2 · 🟡 Medio · 📅 2026-12-12:** Ajuste de hiperparámetros con Optuna / KerasTuner #hito-2 #medio
 
 
 
