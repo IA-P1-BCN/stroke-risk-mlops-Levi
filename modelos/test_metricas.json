@@ -1,0 +1,123 @@
+{
+  "ganador_run_id": "d554c96403374125ab84c1ab0c27331e",
+  "ganador_run_name": "05_keras_mlp_optuna_best",
+  "model_type": "keras_mlp",
+  "decision_threshold": 0.10999999999999999,
+  "n_test": 748,
+  "positivos_test": 37,
+  "metricas_test": {
+    "recall": 0.5135135135135135,
+    "precision": 0.14285714285714285,
+    "f1": 0.2235294117647059,
+    "auc_roc": 0.8275744098528909,
+    "umbral": 0.10999999999999999,
+    "tn": 597,
+    "fp": 114,
+    "fn": 18,
+    "tp": 19
+  },
+  "brecha_train_test": {
+    "brecha_recall": 0.170394532463498,
+    "brecha_precision": 0.03528656971770744,
+    "brecha_f1": 0.0591309207768618,
+    "brecha_auc_roc": 0.02219688505521067,
+    "alerta_overfitting": true
+  },
+  "importancia_variables": [
+    {
+      "feature": "age",
+      "importance_mean": 0.251746683392253,
+      "importance_std": 0.04941119854779653
+    },
+    {
+      "feature": "smoking_status_never smoked",
+      "importance_mean": 0.011852358687801722,
+      "importance_std": 0.0026516028665987956
+    },
+    {
+      "feature": "Residence_type_Rural",
+      "importance_mean": 0.008168928422092981,
+      "importance_std": 0.003975997196973331
+    },
+    {
+      "feature": "smoking_status_smokes",
+      "importance_mean": 0.006663625650967409,
+      "importance_std": 0.002418354470375604
+    },
+    {
+      "feature": "avg_glucose_level",
+      "importance_mean": 0.006047819971870605,
+      "importance_std": 0.005075832354141855
+    },
+    {
+      "feature": "bmi",
+      "importance_mean": 0.004538715931121007,
+      "importance_std": 0.005810727726993272
+    },
+    {
+      "feature": "heart_disease",
+      "importance_mean": 0.003710039153077105,
+      "importance_std": 0.0013516386882326192
+    },
+    {
+      "feature": "gender_Female",
+      "importance_mean": 0.002474626525259427,
+      "importance_std": 0.0031752412689791884
+    },
+    {
+      "feature": "work_type_Private",
+      "importance_mean": 0.0023719922454099596,
+      "importance_std": 0.0020372606570815696
+    },
+    {
+      "feature": "work_type_Self-employed",
+      "importance_mean": 0.0014900976926293553,
+      "importance_std": 0.0014373926961063707
+    },
+    {
+      "feature": "smoking_status_formerly smoked",
+      "importance_mean": 0.0012430151670657975,
+      "importance_std": 0.002109057298828575
+    },
+    {
+      "feature": "work_type_children",
+      "importance_mean": 0.0004751587030068061,
+      "importance_std": 0.0033572980313415607
+    },
+    {
+      "feature": "gender_Male",
+      "importance_mean": -0.0006500171057132853,
+      "importance_std": 0.002659813303247597
+    },
+    {
+      "feature": "ever_married_Yes",
+      "importance_mean": -0.0023301782795453587,
+      "importance_std": 0.0014970247270703616
+    },
+    {
+      "feature": "hypertension",
+      "importance_mean": -0.0036226099517238765,
+      "importance_std": 0.004978090220036544
+    },
+    {
+      "feature": "Residence_type_Urban",
+      "importance_mean": -0.0038392823202949345,
+      "importance_std": 0.0012369029961617503
+    },
+    {
+      "feature": "smoking_status_Unknown",
+      "importance_mean": -0.004664157828714766,
+      "importance_std": 0.005058054551084151
+    },
+    {
+      "feature": "work_type_Govt_job",
+      "importance_mean": -0.005416809214277563,
+      "importance_std": 0.004059962389232696
+    },
+    {
+      "feature": "ever_married_No",
+      "importance_mean": -0.008062492872619464,
+      "importance_std": 0.003920699588661513
+    }
+  ]
+}

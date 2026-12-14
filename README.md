@@ -13,7 +13,7 @@ Entrega final: **2026-12-17** ([ADR-006](obsidian-vault/01_ADR/ADR-006_Ajuste_Ca
 |---|---|---|---|
 | 1 | 2026-12-10 | Repositorio, Kanban, EDA corto, preprocesado y baseline `scikit-learn` | ✅ Completado (EDA, preprocesado, baseline y CV) |
 | 2 | 2026-12-12 | Red neuronal densa en Keras, desbalance y control de overfitting | ✅ Completado (red Keras, desbalance, regularización y Optuna — Gate 1) |
-| 3 | 2026-12-13 | ≥ 5 experimentos en MLflow, regla de selección y evaluación única en test | ⏳ Pendiente |
+| 3 | 2026-12-13 | ≥ 5 experimentos en MLflow, regla de selección y evaluación única en test | ✅ Completado (5 runs + 10 trials Optuna en MLflow, selección ADR-003 y test único) |
 | 4 | 2026-12-15 | API FastAPI (`/health`, `/predict`), tests, Docker, BD y Render | ⏳ Pendiente |
 | 5 | 2026-12-17 | Informe de rendimiento en test, README final y demo | ⏳ Pendiente |
 
@@ -38,9 +38,10 @@ Entrega final: **2026-12-17** ([ADR-006](obsidian-vault/01_ADR/ADR-006_Ajuste_Ca
 │   ├── validacion_cruzada.py   # StratifiedKFold (k=5) sin data leakage sobre desarrollo
 │   ├── red_neuronal.py         # red neuronal densa en Keras (MLP) y comparativa con baseline
 │   ├── desbalance.py           # comparativa de 4 estrategias frente al desbalance en validación
-│   └── tuning.py               # búsqueda de hiperparámetros con Optuna y control de overfitting
+│   ├── tuning.py               # búsqueda de hiperparámetros con Optuna y control de overfitting
+│   └── train.py                # pipeline MLflow (≥ 5 runs + Optuna anidado), selección ADR-003 y test único
 ├── api/                        # FastAPI (Hito 4)
-├── modelos/                    # modelo, preprocesador y configuración serializados
+├── modelos/                    # modelo_final.keras, preprocesador.joblib, config.json y resúmenes JSON
 ├── scripts/
 │   ├── download_data.py        # descarga reproducible del dataset
 │   └── bootstrap_*.{py,sh}     # creación de labels, milestones, backlog y Project
@@ -79,6 +80,17 @@ from src.preprocesado import cargar_dataset, guardar_preprocesador, preparar_spl
 
 datos = preparar_splits(cargar_dataset())  # X_train, y_train, X_val, y_val, X_test, y_test
 guardar_preprocesador(datos.preprocesador)  # modelos/preprocesador.joblib
+```
+
+### Entrenamiento, MLflow y selección del modelo (`src/train.py`)
+
+```bash
+# Ejecuta los 5 runs comparables + 10 trials Optuna anidados en MLflow,
+# selecciona el ganador según ADR-003, exporta el paquete a modelos/ y evalúa test una sola vez:
+python -m src.train
+
+# Inspeccionar experimentos y artefactos en la interfaz de MLflow:
+mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
 
 ## Calidad y tests
@@ -121,6 +133,8 @@ Según [ADR-003](obsidian-vault/01_ADR/ADR-003_Regla_Seleccion_MLflow.md):
 3. Se filtran los candidatos con `val_precision >= 0.15`.
 4. Gana el que maximiza **`val_recall`**. Si hay empate (< 0.01), decide el mayor `val_auc_roc` y, después, la menor brecha `train - val`.
 5. El run ganador guarda el paquete completo: modelo, preprocesador y configuración (incluido el umbral).
+
+**Modelo seleccionado sobre validación (Hito 3):** `05_keras_mlp_optuna_best` (`run_id = d554c96403374125ab84c1ab0c27331e`, `umbral = 0.11`, `val_recall = 0.6757`, `val_precision = 0.1712`, `val_auc_roc = 0.8186`, `brecha_recall = 0.0082`). Registro completo en [EXP-02](obsidian-vault/02_Bitacora_Experimentos/EXP-02_Hito3_MLflow_y_Seleccion.md) y `modelos/mlflow_resumen.json`.
 
 ## Resultados
 

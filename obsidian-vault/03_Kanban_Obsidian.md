@@ -6,9 +6,6 @@ kanban-plugin: basic
 
 ## Por Hacer
 
-- [ ] **Hito 3 · 🟢 Esencial · 📅 2026-12-13:** Registrar >= 5 experimentos en MLflow con parámetros, métricas homogéneas y paquete completo (modelo, preprocesado, config) ([[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003]]) #hito-3 #esencial
-- [ ] **Hito 3 · 🟢 Esencial · 📅 2026-12-13:** Aplicar y documentar la regla de selección (bitácora MLflow con [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|la plantilla]]) y evaluar el modelo elegido en test UNA sola vez #hito-3 #esencial
-- [ ] **Hito 3 · 🟡 Medio · 📅 2026-12-13:** Trazabilidad de búsqueda de hiperparámetros en MLflow #hito-3 #medio
 - [ ] **Hito 4 · 🟢 Esencial · 📅 2026-12-15:** Implementar API FastAPI (`/health`, `/predict`) o app Streamlit en local consumiendo el paquete de `modelos/` #hito-4 #esencial
 - [ ] **Hito 4 · 🟡 Medio · 📅 2026-12-15:** Tests unitarios con `pytest` para preprocesado y endpoint `/predict` #hito-4 #medio
 - [ ] **Hito 4 · 🟠 Avanzado · 📅 2026-12-15:** Dockerizar la API FastAPI #hito-4 #avanzado
@@ -38,6 +35,9 @@ kanban-plugin: basic
 - [x] **Hito 2 · 🟢 Esencial · 📅 2026-12-12:** Aplicar y justificar tratamiento del desbalance (`class_weight`, sobremuestreo en train o ajuste de umbral en validación) ([[01_ADR/ADR-001_Estrategia_Desbalance_5_Porciento|ADR-001]]) #hito-2 #esencial
 - [x] **Hito 2 · 🟢 Esencial · 📅 2026-12-12:** Controlar overfitting en validación (curvas de pérdida, EarlyStopping, Dropout) y vigilar brecha >5 puntos #hito-2 #esencial
 - [x] **Hito 2 · 🟡 Medio · 📅 2026-12-12:** Ajuste de hiperparámetros con Optuna / KerasTuner #hito-2 #medio
+- [x] **Hito 3 · 🟢 Esencial · 📅 2026-12-13:** Registrar >= 5 experimentos en MLflow con parámetros, métricas homogéneas y paquete completo (modelo, preprocesado, config) ([[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003]]) #hito-3 #esencial
+- [x] **Hito 3 · 🟢 Esencial · 📅 2026-12-13:** Aplicar y documentar la regla de selección (bitácora MLflow con [[02_Bitacora_Experimentos/_Plantilla_Experimento_MLflow|la plantilla]]) y evaluar el modelo elegido en test UNA sola vez #hito-3 #esencial
+- [x] **Hito 3 · 🟡 Medio · 📅 2026-12-13:** Trazabilidad de búsqueda de hiperparámetros en MLflow #hito-3 #medio
 
 
 
