@@ -70,3 +70,36 @@ def test_github_workflows_do_not_use_job_level_hashfiles() -> None:
                 raise AssertionError(
                     f"{wf_path.name}:{lineno} usa hashFiles() en condición a nivel de job"
                 )
+
+
+def _leer_versiones_fijadas(ruta: Path) -> dict[str, str]:
+    """Extrae un mapa paquete->versión exacta desde un fichero requirements."""
+    versiones: dict[str, str] = {}
+    for linea in ruta.read_text(encoding="utf-8").splitlines():
+        limpia = linea.strip()
+        if not limpia or limpia.startswith("#"):
+            continue
+        assert "==" in limpia, f"Dependencia sin versión fijada en {ruta.name}: {limpia}"
+        paquete, version = limpia.split("==", maxsplit=1)
+        versiones[paquete.strip().lower()] = version.strip()
+    return versiones
+
+
+def test_archivos_despliegue_y_dependencias_api_sincronizadas() -> None:
+    """Verifica Dockerfile, compose, render.yaml y paridad de requirements-api.txt."""
+    for nombre in (
+        "Dockerfile",
+        ".dockerignore",
+        "docker-compose.yml",
+        "render.yaml",
+        "requirements-api.txt",
+    ):
+        assert (ROOT_DIR / nombre).is_file(), f"Falta el archivo de despliegue: {nombre}"
+
+    req_base = _leer_versiones_fijadas(ROOT_DIR / "requirements.txt")
+    req_api = _leer_versiones_fijadas(ROOT_DIR / "requirements-api.txt")
+    assert req_api, "requirements-api.txt no puede estar vacío"
+    for paquete, version in req_api.items():
+        assert req_base.get(paquete) == version, (
+            f"Versión desincronizada para {paquete}: {version} vs {req_base.get(paquete)}"
+        )
