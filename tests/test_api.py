@@ -177,10 +177,14 @@ def test_cargar_paquete_modelo_falla_si_falta_preprocesador_o_modelo(tmp_path: P
         cargar_paquete_modelo(modelos_dir)
 
 
-def test_api_integracion_con_paquete_keras_real(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Verifica /health y /predict de extremo a extremo con el paquete Keras en modelos/."""
+def test_api_integracion_con_paquete_keras_real(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Verifica /health, /predict y persistencia en /predictions con el paquete Keras real."""
     modelos_reales = Path(__file__).resolve().parent.parent / "modelos"
     monkeypatch.setenv("MODELOS_DIR", str(modelos_reales))
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{(tmp_path / 'test_real.db').as_posix()}")
     app = crear_app()
 
     with TestClient(app) as client:
@@ -189,12 +193,14 @@ def test_api_integracion_con_paquete_keras_real(monkeypatch: pytest.MonkeyPatch)
         health = resp_health.json()
         assert health["status"] == "ok"
         assert health["model_loaded"] is True
+        assert health["database_connected"] is True
         assert health["model_type"] == "keras_mlp"
         assert health["run_id"] == "d554c96403374125ab84c1ab0c27331e"
 
         resp_predict = client.post("/predict", json=_payload_valido())
         assert resp_predict.status_code == 200
         pred = resp_predict.json()
+        assert isinstance(pred["prediction_id"], int)
         assert pred["stroke_prediction"] in (0, 1)
         assert 0.0 <= pred["stroke_probability"] <= 1.0
         assert pred["model_run_id"] == "d554c96403374125ab84c1ab0c27331e"
@@ -203,3 +209,11 @@ def test_api_integracion_con_paquete_keras_real(monkeypatch: pytest.MonkeyPatch)
         payload_sin_bmi["bmi"] = None
         resp_sin_bmi = client.post("/predict", json=payload_sin_bmi)
         assert resp_sin_bmi.status_code == 200
+        assert isinstance(resp_sin_bmi.json()["prediction_id"], int)
+
+        resp_hist = client.get("/predictions")
+        assert resp_hist.status_code == 200
+        historial = resp_hist.json()
+        assert len(historial) == 2
+        assert historial[0]["bmi"] is None
+        assert historial[1]["bmi"] == 36.6

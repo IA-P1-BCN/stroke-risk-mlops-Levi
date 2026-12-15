@@ -1,0 +1,15 @@
+services:
+  stroke-risk-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stroke-risk-api
+    ports:
+      - "8000:8000"
+    environment:
+      MODELOS_DIR: /app/modelos
+      DATABASE_URL: sqlite:////data/predictions.db
+      PORT: "8000"
+    volumes:
+      - ./db_data:/data
+    restart: unless-stopped

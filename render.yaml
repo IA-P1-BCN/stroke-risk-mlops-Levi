@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: stroke-risk-mlops-api
+    runtime: docker
+    plan: free
+    branch: main
+    autoDeploy: false
+    healthCheckPath: /health
+    envVars:
+      - key: MODELOS_DIR
+        value: /app/modelos
+      - key: DATABASE_URL
+        value: sqlite:////tmp/predictions.db
