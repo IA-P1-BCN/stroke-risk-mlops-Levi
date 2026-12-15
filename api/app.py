@@ -62,6 +62,18 @@ class PacienteInput(BaseModel):
     smoking_status: str = Field(..., min_length=1, description="Hábito tabáquico")
 
 
+class RootResponse(BaseModel):
+    """Respuesta informativa de bienvenida en la raíz del servicio."""
+
+    service: str
+    version: str
+    status: str
+    model_loaded: bool
+    database_connected: bool
+    endpoints: dict[str, str]
+    clinical_disclaimer: str
+
+
 class HealthResponse(BaseModel):
     """Respuesta del endpoint de salud del servicio."""
 
@@ -247,6 +259,29 @@ def crear_app(
     )
     application.state.paquete = None
     application.state.repositorio = None
+
+    @application.get("/", response_model=RootResponse, tags=["sistema"])
+    def root() -> RootResponse:
+        """Devuelve un resumen del servicio y los endpoints disponibles para la demo."""
+        paquete: PaqueteModelo | None = getattr(application.state, "paquete", None)
+        repositorio: RepositorioPredicciones | None = getattr(
+            application.state, "repositorio", None
+        )
+        db_ok = repositorio.verificar_conexion() if repositorio is not None else False
+        return RootResponse(
+            service="API de Clasificación de Riesgo de Ictus — Hospital F5",
+            version="0.2.0",
+            status="ok" if paquete is not None else "degraded",
+            model_loaded=paquete is not None,
+            database_connected=db_ok,
+            endpoints={
+                "docs": "/docs",
+                "health": "/health",
+                "predict": "/predict",
+                "predictions": "/predictions",
+            },
+            clinical_disclaimer=_AVISO_CLINICO,
+        )
 
     @application.get("/health", response_model=HealthResponse, tags=["sistema"])
     def health() -> HealthResponse:

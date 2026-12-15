@@ -98,6 +98,13 @@ def test_api_sin_modelo_devuelve_degraded_y_503(tmp_path: Path) -> None:
     """Si falta el paquete en modelos/, /health informa degraded y /predict devuelve 503."""
     app = crear_app(tmp_path / "inexistente")
     with TestClient(app) as client:
+        resp_root = client.get("/")
+        assert resp_root.status_code == 200
+        root = resp_root.json()
+        assert root["status"] == "degraded"
+        assert root["model_loaded"] is False
+        assert root["endpoints"]["docs"] == "/docs"
+
         resp_health = client.get("/health")
         assert resp_health.status_code == 200
         body = resp_health.json()
@@ -115,6 +122,13 @@ def test_api_health_y_predict_con_paquete_valido(tmp_path: Path) -> None:
     app = crear_app(modelos_dir)
 
     with TestClient(app) as client:
+        resp_root = client.get("/")
+        assert resp_root.status_code == 200
+        root = resp_root.json()
+        assert root["status"] == "ok"
+        assert root["model_loaded"] is True
+        assert root["endpoints"]["docs"] == "/docs"
+
         resp_health = client.get("/health")
         assert resp_health.status_code == 200
         health = resp_health.json()
@@ -188,6 +202,13 @@ def test_api_integracion_con_paquete_keras_real(
     app = crear_app()
 
     with TestClient(app) as client:
+        resp_root = client.get("/")
+        assert resp_root.status_code == 200
+        root = resp_root.json()
+        assert root["status"] == "ok"
+        assert root["model_loaded"] is True
+        assert root["endpoints"]["docs"] == "/docs"
+
         resp_health = client.get("/health")
         assert resp_health.status_code == 200
         health = resp_health.json()
