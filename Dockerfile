@@ -21,8 +21,8 @@ WORKDIR /app
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
-    && groupadd --system appgroup \
-    && useradd --system --gid appgroup --create-home appuser
+    && groupadd --system --gid 10001 appgroup \
+    && useradd --system --uid 10001 --gid appgroup --create-home appuser
 
 COPY requirements-api.txt ./
 
@@ -34,9 +34,9 @@ COPY src/__init__.py src/preprocesado.py ./src/
 COPY api/ ./api/
 COPY modelos/config.json modelos/preprocesador.joblib modelos/modelo_final.keras ./modelos/
 
-RUN chown -R appuser:appgroup /app
+RUN chown -R 10001:10001 /app
 
-USER appuser
+USER 10001:10001
 
 EXPOSE 8000
 
