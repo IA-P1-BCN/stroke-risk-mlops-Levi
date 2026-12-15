@@ -6,10 +6,8 @@ kanban-plugin: basic
 
 ## Por Hacer
 
-- [ ] **Hito 4 · 🟠 Avanzado · 📅 2026-12-15:** Desplegar el servicio en un servidor público (p. ej. Render) #hito-4 #avanzado
-- [ ] **Hito 5 · 🟢 Esencial · 📅 2026-12-17:** Redactar el informe de rendimiento con la evaluación única en test del Hito 3 (Recall, Precision, F1, AUC-ROC, matriz de confusión, importancia de variables y [[01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo|limitación clínica]]) #hito-5 #esencial
-- [ ] **Hito 5 · 🟢 Esencial · 📅 2026-12-17:** Completar `README.md` con regla de selección MLflow y revisión final del tablero Kanban #hito-5 #esencial
-- [ ] **Hito 5 · 🟢 Esencial · 📅 2026-12-17:** Presentación técnica y ensayo de demo en vivo (Meta final: 2026-12-17) #hito-5 #esencial
+
+
 
 
 ## En Progreso
@@ -38,6 +36,10 @@ kanban-plugin: basic
 - [x] **Hito 4 · 🟡 Medio · 📅 2026-12-14:** Tests unitarios con `pytest` para preprocesado y endpoint `/predict` #hito-4 #medio
 - [x] **Hito 4 · 🟠 Avanzado · 📅 2026-12-15:** Dockerizar la API FastAPI #hito-4 #avanzado
 - [x] **Hito 4 · 🟠 Avanzado · 📅 2026-12-15:** Guardar en base de datos los datos introducidos y las predicciones #hito-4 #avanzado
+- [x] **Hito 4 · 🟠 Avanzado · 📅 2026-12-15:** Desplegar el servicio en un servidor público (p. ej. Render) #hito-4 #avanzado
+- [x] **Hito 5 · 🟢 Esencial · 📅 2026-12-17:** Redactar el informe de rendimiento con la evaluación única en test del Hito 3 (Recall, Precision, F1, AUC-ROC, matriz de confusión, importancia de variables y [[01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo|limitación clínica]]) #hito-5 #esencial
+- [x] **Hito 5 · 🟢 Esencial · 📅 2026-12-17:** Completar `README.md` con regla de selección MLflow y revisión final del tablero Kanban #hito-5 #esencial
+- [x] **Hito 5 · 🟢 Esencial · 📅 2026-12-17:** Presentación técnica y ensayo de demo en vivo (Meta final: 2026-12-17) #hito-5 #esencial
 
 
 
