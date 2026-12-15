@@ -28,7 +28,10 @@ COPY requirements-api.txt ./
 
 # hadolint ignore=DL3013
 RUN pip install --no-cache-dir --upgrade pip setuptools wheel \
-    && pip install --no-cache-dir -r requirements-api.txt
+    && pip install --no-cache-dir -r requirements-api.txt \
+    && pip uninstall -y setuptools wheel pip \
+    && rm -rf /usr/local/lib/python3.12/ensurepip /usr/share/python-wheels \
+    && find /usr/local \( -name "setuptools-*.whl" -o -name "*bom*.json" -o -name "*.spdx*" \) -exec rm -rf {} +
 
 COPY src/__init__.py src/preprocesado.py ./src/
 COPY api/ ./api/
