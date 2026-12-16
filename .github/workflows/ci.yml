@@ -47,7 +47,7 @@ jobs:
         run: |
           sed 's/\[[^]]*\]//' requirements.txt > "$CONSTRAINTS"
           python -m pip install --upgrade pip
-          pip install -c "$CONSTRAINTS" ruff mypy pandas-stubs pytest pandas numpy scikit-learn joblib optuna mlflow fastapi uvicorn pydantic httpx sqlalchemy
+          pip install -c "$CONSTRAINTS" ruff mypy pandas-stubs pytest pandas numpy scikit-learn joblib optuna mlflow fastapi uvicorn pydantic httpx sqlalchemy "psycopg[binary]" python-dotenv
 
       - name: Linter (ruff check)
         run: ruff check . --output-format=github
@@ -80,7 +80,7 @@ jobs:
         run: |
           sed 's/\[[^]]*\]//' requirements.txt > "$CONSTRAINTS"
           python -m pip install --upgrade pip
-          pip install -c "$CONSTRAINTS" pytest pytest-cov pandas numpy scikit-learn joblib tensorflow optuna mlflow fastapi uvicorn pydantic httpx sqlalchemy
+          pip install -c "$CONSTRAINTS" pytest pytest-cov pandas numpy scikit-learn joblib tensorflow optuna mlflow fastapi uvicorn pydantic httpx sqlalchemy "psycopg[binary]" python-dotenv
           pip check
 
       - name: Ejecutar pytest con cobertura

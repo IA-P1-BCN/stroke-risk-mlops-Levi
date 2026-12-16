@@ -163,3 +163,31 @@ def test_ejecutar_pipeline_mlflow_end_to_end(tmp_path: Path) -> None:
     runs = mlflow.search_runs(experiment_names=["test-ictus"])
     # 5 runs principales + 2 runs anidados de Optuna = 7 runs
     assert len(runs) == 7
+
+
+def test_leer_configuracion_entorno_usa_env_y_defaults(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``.env`` alimenta la configuración y el entorno real tiene prioridad sobre él."""
+    from src.train import DEFAULT_EXPERIMENT_NAME, DEFAULT_MODELOS_DIR, leer_configuracion_entorno
+
+    for var in ("MLFLOW_TRACKING_URI", "MLFLOW_EXPERIMENT_NAME", "MODELOS_DIR"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.chdir(tmp_path)
+
+    # Sin .env ni variables: valores por defecto del proyecto.
+    assert leer_configuracion_entorno() == {
+        "tracking_uri": None,
+        "experiment_name": DEFAULT_EXPERIMENT_NAME,
+        "modelos_dir": DEFAULT_MODELOS_DIR,
+    }
+
+    (tmp_path / ".env").write_text(
+        "MLFLOW_TRACKING_URI=sqlite:///otro.db\nMLFLOW_EXPERIMENT_NAME=desde-dotenv\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("MODELOS_DIR", "artefactos")
+    config = leer_configuracion_entorno()
+    assert config["tracking_uri"] == "sqlite:///otro.db"
+    assert config["experiment_name"] == "desde-dotenv"
+    assert config["modelos_dir"] == Path("artefactos")

@@ -40,6 +40,8 @@ kanban-plugin: basic
 - [x] **Hito 5 · 🟢 Esencial · 📅 2026-12-17:** Redactar el informe de rendimiento con la evaluación única en test del Hito 3 (Recall, Precision, F1, AUC-ROC, matriz de confusión, importancia de variables y [[01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo|limitación clínica]]) #hito-5 #esencial
 - [x] **Hito 5 · 🟢 Esencial · 📅 2026-12-17:** Completar `README.md` con regla de selección MLflow y revisión final del tablero Kanban #hito-5 #esencial
 - [x] **Hito 5 · 🟢 Esencial · 📅 2026-12-17:** Presentación técnica y ensayo de demo en vivo (Meta final: 2026-12-17) #hito-5 #esencial
+- [x] **Hito 5 · 🟢 Esencial · 📅 2026-12-16:** Revisión final contra el briefing: validación de categorías en `/predict`, SQLite en memoria y visualizaciones finales del notebook (PR #57) #hito-5 #esencial
+- [x] **Hito 5 · 🟠 Avanzado · 📅 2026-12-16:** Completar dependencias y configuración: driver PostgreSQL `psycopg`, carga de `.env` (`python-dotenv`), kernel Jupyter y `.env.example` alineado con el código #hito-5 #avanzado
 
 
 

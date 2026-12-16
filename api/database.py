@@ -15,10 +15,16 @@ DEFAULT_DATABASE_URL = "sqlite:///./predictions.db"
 
 
 def normalizar_database_url(url: str) -> str:
-    """Normaliza URLs PostgreSQL de Render y asegura directorios locales para SQLite."""
+    """Normaliza URLs PostgreSQL de Render y asegura directorios locales para SQLite.
+
+    Render entrega ``postgres://`` o ``postgresql://``; SQLAlchemy usaría por defecto el
+    driver ``psycopg2``, que no se instala. Se fuerza el driver ``psycopg`` (v3) incluido
+    en ``requirements*.txt``. Una URL con driver explícito (``postgresql+...``) se respeta.
+    """
     limpia = url.strip()
-    if limpia.startswith("postgres://"):
-        return "postgresql://" + limpia.removeprefix("postgres://")
+    for prefijo in ("postgres://", "postgresql://"):
+        if limpia.startswith(prefijo):
+            return "postgresql+psycopg://" + limpia.removeprefix(prefijo)
 
     if limpia.startswith("sqlite:///") and not limpia.startswith("sqlite:///:memory:"):
         ruta_texto = limpia.removeprefix("sqlite:///")

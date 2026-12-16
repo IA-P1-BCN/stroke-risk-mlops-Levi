@@ -8,9 +8,11 @@ numpy==2.5.5
 scikit-learn==1.9.1
 joblib==1.6.0
 
-# Visualización (EDA)
+# Visualización (EDA) y ejecución del notebook (kernel Jupyter y nbconvert --execute)
 matplotlib==3.11.2
 seaborn==0.13.2
+ipykernel==7.4.0
+nbconvert==7.17.2
 
 # Calidad, tipos, seguridad y tests (mismas versiones en local y en CI)
 pytest==9.2.0
@@ -31,3 +33,7 @@ uvicorn[standard]==0.56.0
 pydantic==2.14.4
 httpx==0.29.0
 sqlalchemy==2.1.10
+# Carga de .env en `python -m src.train` y `uvicorn --env-file .env`.
+python-dotenv==1.2.4
+# Driver PostgreSQL (v3) para DATABASE_URL postgres:// / postgresql:// en Render.
+psycopg[binary]==3.3.10
