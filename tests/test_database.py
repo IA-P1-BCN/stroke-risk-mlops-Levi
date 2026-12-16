@@ -12,11 +12,11 @@ from tests.test_api import _crear_paquete_sklearn_temporal, _payload_valido
 
 
 def test_normalizar_database_url_postgres_y_sqlite(tmp_path: Path) -> None:
-    """Convierte postgres:// a postgresql:// y crea directorios para rutas SQLite."""
-    assert (
-        normalizar_database_url("postgres://user:pass@host:5432/db")
-        == "postgresql://user:pass@host:5432/db"
-    )
+    """Fuerza el driver psycopg en URLs PostgreSQL y crea directorios para rutas SQLite."""
+    esperado = "postgresql+psycopg://user:pass@host:5432/db"
+    assert normalizar_database_url("postgres://user:pass@host:5432/db") == esperado
+    assert normalizar_database_url("postgresql://user:pass@host:5432/db") == esperado
+    assert normalizar_database_url(esperado) == esperado
     sub_db = tmp_path / "anidado" / "auditoria.db"
     url_sqlite = f"sqlite:///{sub_db.as_posix()}"
     assert normalizar_database_url(url_sqlite) == url_sqlite
@@ -109,3 +109,12 @@ def test_api_con_sqlite_en_memoria_persiste_y_lista(tmp_path: Path) -> None:
         assert listado.status_code == 200
         assert len(listado.json()) == 1
         assert client.get("/health").json()["database_connected"] is True
+
+
+def test_repositorio_postgresql_usa_driver_psycopg_instalado() -> None:
+    """Con una URL de Render se crea el motor con psycopg (v3), sin llegar a conectar."""
+    repo = RepositorioPredicciones("postgres://user:pass@localhost:5432/db")
+    try:
+        assert repo.engine.dialect.driver == "psycopg"
+    finally:
+        repo.cerrar()

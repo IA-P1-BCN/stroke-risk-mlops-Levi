@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,6 +14,7 @@ import joblib
 import mlflow
 import numpy as np
 import pandas as pd
+from dotenv import load_dotenv
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
@@ -634,11 +636,28 @@ def ejecutar_pipeline_mlflow(  # noqa: PLR0913
     )
 
 
+def leer_configuracion_entorno() -> dict[str, Any]:
+    """Lee la configuración del pipeline desde el entorno (y ``.env`` si existe).
+
+    Variables admitidas (ver ``.env.example``): ``MLFLOW_TRACKING_URI``,
+    ``MLFLOW_EXPERIMENT_NAME`` y ``MODELOS_DIR``. Las variables ya definidas en el entorno
+    tienen prioridad sobre ``.env``; si faltan se usan los valores por defecto del proyecto.
+    """
+    load_dotenv(override=False)
+    tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "").strip() or None
+    return {
+        "tracking_uri": tracking_uri,
+        "experiment_name": os.getenv("MLFLOW_EXPERIMENT_NAME", "").strip()
+        or DEFAULT_EXPERIMENT_NAME,
+        "modelos_dir": Path(os.getenv("MODELOS_DIR", "").strip() or DEFAULT_MODELOS_DIR),
+    }
+
+
 def main() -> None:
     """Punto de entrada CLI para ejecutar los experimentos MLflow y la evaluación en test."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(message)s")
     df = cargar_dataset(DEFAULT_DATA_PATH)
-    resultado = ejecutar_pipeline_mlflow(df)
+    resultado = ejecutar_pipeline_mlflow(df, **leer_configuracion_entorno())
     _LOGGER.info(
         "Pipeline completado. Ganador: %s (run_id=%s) | Test recall=%.4f, "
         "precision=%.4f, f1=%.4f, auc_roc=%.4f",

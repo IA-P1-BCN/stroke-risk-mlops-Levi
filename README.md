@@ -76,7 +76,7 @@ source mlops/bin/activate        # Windows: mlops\Scripts\activate
 # 2. Dependencias
 pip install -r requirements.txt
 
-# 3. Variables de entorno
+# 3. Variables de entorno (src.train carga .env; la API con --env-file .env)
 cp .env.example .env
 
 # 4. Dataset en data/stroke_dataset.csv
@@ -107,11 +107,11 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db
 
 ### Servicio con FastAPI y Persistencia en Base de Datos (`api/app.py`, `api/database.py`)
 
-Cada llamada a `POST /predict` almacena de forma anonimizada las variables clínicas recibidas junto con la probabilidad, el umbral aplicado, el `risk_level` y el `model_run_id` en la base de datos configurada mediante `DATABASE_URL` (por defecto `sqlite:///./predictions.db`; admite también `postgresql://` o `postgres://`).
+Cada llamada a `POST /predict` almacena de forma anonimizada las variables clínicas recibidas junto con la probabilidad, el umbral aplicado, el `risk_level` y el `model_run_id` en la base de datos configurada mediante `DATABASE_URL` (por defecto `sqlite:///./predictions.db`; admite también `postgresql://` o `postgres://`, que se conectan con el driver `psycopg` v3 incluido en las dependencias).
 
 ```bash
-# Arrancar el servicio en local cargando modelos/
-uvicorn api.app:app --host 127.0.0.1 --port 8000
+# Arrancar el servicio en local cargando modelos/ (y las variables de .env)
+uvicorn api.app:app --host 127.0.0.1 --port 8000 --env-file .env
 
 # Comprobar salud del servicio, modelo cargado y conexión a BD
 curl http://127.0.0.1:8000/health
