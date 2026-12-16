@@ -138,6 +138,39 @@ docker compose up --build
 
 ---
 
+## 3.1. Vistas de la demo (capturas reales)
+
+Capturas tomadas el `2026-12-16` de la demo real: MLflow UI en local, el notebook y la API publicada en Render ejecutada desde Swagger (`/docs`). Sirven para las diapositivas y como **plan C** si no hay conexión: se puede contar la demo completa con ellas. Están en [`docs/demo/capturas/`](demo/capturas/).
+
+### Paso 1 — MLflow
+
+| Vista | Qué contar |
+|---|---|
+| ![Runs en MLflow](demo/capturas/01_mlflow_runs.png) | **Experimento `ictus-clasificacion`:** los 5 runs comparables; `05_keras_mlp_optuna_best` agrupa los 10 trials de Optuna (15 runs en total). |
+| ![Métricas de validación por run](demo/capturas/02_mlflow_graficas_validacion.png) | **Métricas en validación (`val_*`) por run:** `05` y `04` empatan en `val_recall = 0.68`, pero `04` tiene alerta de overfitting; gana `05` (`ADR-003`). |
+| ![Comparativa de parámetros](demo/capturas/03_mlflow_comparativa_parametros.png) | **Hiperparámetros comparados:** umbral, `dropout`, `EarlyStopping`, capas y estrategia de desbalance de cada run. |
+| ![config.json del ganador](demo/capturas/04_mlflow_ganador_config.png) | **Paquete del ganador:** `model/`, `preprocessor/` y `config.json` con el umbral `0.11` y las 19 variables de entrada. |
+
+### Paso 2 — Resultados (notebook, sección 9)
+
+| Vista | Qué contar |
+|---|---|
+| ![Runs y brechas](demo/capturas/05_notebook_runs_y_brechas.png) | **Selección:** métricas de validación de los 5 runs y brecha `train - val`; naranja = alerta > 5 puntos. |
+| ![Resultados en test](demo/capturas/06_notebook_resultados_test.png) | **Test (una sola vez):** matriz de confusión (`TN=597`, `FP=114`, `FN=18`, `TP=19`), train vs. val vs. test e importancia de variables (`age` domina). |
+
+### Pasos 3 y 4 — API en Render (Swagger)
+
+| Vista | Qué contar |
+|---|---|
+| ![Swagger](demo/capturas/07_swagger_docs.png) | **Swagger `/docs`:** endpoints de sistema, inferencia y auditoría. |
+| ![GET /health](demo/capturas/08_api_health.png) | **`GET /health`:** servicio `ok`, modelo cargado, BD conectada, `run_id` del ganador y umbral `0.11`. |
+| ![Perfil alto](demo/capturas/09_api_predict_alto.png) | **Perfil alto:** `stroke_prediction = 1`, `risk_level = "alto"`, probabilidad `0.1827` (> umbral `0.11`), `prediction_id` y aviso clínico `ADR-004`. |
+| ![Perfil bajo](demo/capturas/10_api_predict_bajo.png) | **Perfil bajo:** `stroke_prediction = 0`, `risk_level = "bajo"`, probabilidad `0.0015`. |
+| ![Entrada inválida](demo/capturas/11_api_predict_422.png) | **Entrada inválida (`gender = "hombre"`):** `422` con los valores permitidos; no se guarda en la BD. |
+| ![GET /predictions](demo/capturas/12_api_predictions.png) | **`GET /predictions`:** historial anonimizado con `created_at`, probabilidad, umbral y `model_run_id`. |
+
+---
+
 ## 4. Preguntas Frecuentes de Defensa Técnica (Rúbrica)
 
 1. **¿Por qué no optimizasteis el modelo por *accuracy*?**  
