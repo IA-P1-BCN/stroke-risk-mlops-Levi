@@ -159,8 +159,12 @@ def esperar_servicio(
 def _ejecutar_flujo_http(cliente: TestClient | httpx.Client) -> dict[str, Any]:
     """Ejecuta /, /health, /predict (3 perfiles + 1 inválido) y /predictions."""
     resp_root = cliente.get("/")
-    if resp_root.status_code != _HTTP_OK:
-        raise RuntimeError(f"GET / devolvió {resp_root.status_code}")
+    if resp_root.status_code != _HTTP_OK or "Hospital F5" not in resp_root.text:
+        raise RuntimeError(f"GET / no sirvió el frontend esperado (status={resp_root.status_code})")
+
+    resp_info = cliente.get("/api/info")
+    if resp_info.status_code != _HTTP_OK:
+        raise RuntimeError(f"GET /api/info devolvió {resp_info.status_code}")
 
     resp_health = cliente.get("/health")
     if resp_health.status_code != _HTTP_OK:

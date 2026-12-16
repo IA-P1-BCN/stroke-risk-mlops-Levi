@@ -2,7 +2,7 @@
 
 Prototipo para el **Hospital F5** que recibe los datos clínicos de un paciente y lo clasifica según si ha sufrido un ictus (`stroke = 1`), acompañado de persistencia en base de datos, contenedor Docker, CI/CD, despliegue público en Render e informe completo de rendimiento. Proyecto guiado por el [briefing del curso](docs/briefing_ictus_alumnos.md).
 
-- **Servicio desplegado en producción (Render):** https://stroke-risk-mlops-levi.onrender.com (Swagger UI en `/docs`, salud en `/health`)
+- **Servicio desplegado en producción (Render):** https://stroke-risk-mlops-levi.onrender.com (interfaz web clínica en `/`, Swagger UI en `/docs`, resumen JSON en `/api/info` y salud en `/health`)
 
 > [!WARNING]
 > **Limitación clínica ([ADR-004](obsidian-vault/01_ADR/ADR-004_Limitacion_Clinica_Clasificacion_vs_Riesgo.md)):** el dataset indica si cada paciente **tuvo** un ictus, de forma retrospectiva. Es un ejercicio de **clasificación**: no estima el riesgo futuro ni sustituye el criterio médico.
@@ -43,8 +43,9 @@ Entrega oficial completada (**2026-12-17**, [ADR-006](obsidian-vault/01_ADR/ADR-
 │   ├── tuning.py               # búsqueda de hiperparámetros con Optuna y control de overfitting
 │   └── train.py                # pipeline MLflow (≥ 5 runs + Optuna anidado), selección ADR-003 y test único
 ├── api/
-│   ├── app.py                  # API FastAPI (/, /health, /predict, /predictions, /docs)
-│   └── database.py             # persistencia SQLAlchemy (SQLite local / PostgreSQL)
+│   ├── app.py                  # API FastAPI (/, /api/info, /health, /predict, /predictions, /docs)
+│   ├── database.py             # persistencia SQLAlchemy (SQLite local / PostgreSQL)
+│   └── static/index.html       # interfaz web clínica interactiva servida en /
 ├── modelos/                    # modelo_final.keras, preprocesador.joblib, config.json y resúmenes JSON
 ├── scripts/
 │   ├── download_data.py        # descarga reproducible del dataset

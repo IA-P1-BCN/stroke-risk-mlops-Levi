@@ -15,6 +15,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 from tensorflow import keras
 
@@ -22,6 +23,7 @@ from api.database import DEFAULT_DATABASE_URL, RepositorioPredicciones
 from src.preprocesado import limpiar_dataframe
 
 DEFAULT_MODELOS_DIR = Path(os.getenv("MODELOS_DIR", "modelos"))
+STATIC_INDEX_PATH = Path(__file__).resolve().parent / "static" / "index.html"
 _AVISO_CLINICO = (
     "Prototipo de clasificación retrospectiva (ADR-004). "
     "No sustituye el criterio médico ni predice riesgo futuro."
@@ -268,8 +270,13 @@ def crear_app(
     application.state.paquete = None
     application.state.repositorio = None
 
-    @application.get("/", response_model=RootResponse, tags=["sistema"])
-    def root() -> RootResponse:
+    @application.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def frontend() -> HTMLResponse:
+        """Sirve la interfaz web clínica interactiva del Hospital F5."""
+        return HTMLResponse(content=STATIC_INDEX_PATH.read_text(encoding="utf-8"))
+
+    @application.get("/api/info", response_model=RootResponse, tags=["sistema"])
+    def api_info() -> RootResponse:
         """Devuelve un resumen del servicio y los endpoints disponibles para la demo."""
         paquete: PaqueteModelo | None = getattr(application.state, "paquete", None)
         repositorio: RepositorioPredicciones | None = getattr(
@@ -283,6 +290,8 @@ def crear_app(
             model_loaded=paquete is not None,
             database_connected=db_ok,
             endpoints={
+                "frontend": "/",
+                "info": "/api/info",
                 "docs": "/docs",
                 "health": "/health",
                 "predict": "/predict",

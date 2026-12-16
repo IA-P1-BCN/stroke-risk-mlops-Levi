@@ -100,10 +100,16 @@ def test_api_sin_modelo_devuelve_degraded_y_503(tmp_path: Path) -> None:
     with TestClient(app) as client:
         resp_root = client.get("/")
         assert resp_root.status_code == 200
-        root = resp_root.json()
-        assert root["status"] == "degraded"
-        assert root["model_loaded"] is False
-        assert root["endpoints"]["docs"] == "/docs"
+        assert "text/html" in resp_root.headers["content-type"]
+        assert "Hospital F5" in resp_root.text
+        assert "ADR-004" in resp_root.text
+
+        resp_info = client.get("/api/info")
+        assert resp_info.status_code == 200
+        info = resp_info.json()
+        assert info["status"] == "degraded"
+        assert info["model_loaded"] is False
+        assert info["endpoints"]["docs"] == "/docs"
 
         resp_health = client.get("/health")
         assert resp_health.status_code == 200
@@ -124,10 +130,16 @@ def test_api_health_y_predict_con_paquete_valido(tmp_path: Path) -> None:
     with TestClient(app) as client:
         resp_root = client.get("/")
         assert resp_root.status_code == 200
-        root = resp_root.json()
-        assert root["status"] == "ok"
-        assert root["model_loaded"] is True
-        assert root["endpoints"]["docs"] == "/docs"
+        assert "text/html" in resp_root.headers["content-type"]
+        assert "Hospital F5" in resp_root.text
+
+        resp_info = client.get("/api/info")
+        assert resp_info.status_code == 200
+        info = resp_info.json()
+        assert info["status"] == "ok"
+        assert info["model_loaded"] is True
+        assert info["endpoints"]["frontend"] == "/"
+        assert info["endpoints"]["docs"] == "/docs"
 
         resp_health = client.get("/health")
         assert resp_health.status_code == 200
@@ -227,10 +239,16 @@ def test_api_integracion_con_paquete_keras_real(
     with TestClient(app) as client:
         resp_root = client.get("/")
         assert resp_root.status_code == 200
-        root = resp_root.json()
-        assert root["status"] == "ok"
-        assert root["model_loaded"] is True
-        assert root["endpoints"]["docs"] == "/docs"
+        assert "text/html" in resp_root.headers["content-type"]
+        assert "Hospital F5" in resp_root.text
+
+        resp_info = client.get("/api/info")
+        assert resp_info.status_code == 200
+        info = resp_info.json()
+        assert info["status"] == "ok"
+        assert info["model_loaded"] is True
+        assert info["endpoints"]["frontend"] == "/"
+        assert info["endpoints"]["docs"] == "/docs"
 
         resp_health = client.get("/health")
         assert resp_health.status_code == 200
