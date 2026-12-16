@@ -57,7 +57,7 @@ flowchart LR
    ```
 4. **Pestañas abiertas en el navegador:**
    - MLflow: `http://127.0.0.1:5000` → experimento `ictus-clasificacion`.
-   - Swagger en Render: `https://stroke-risk-mlops-levi.onrender.com/docs`.
+   - Interfaz web clínica en Render: `https://stroke-risk-mlops-levi.onrender.com/` (y Swagger en `/docs`).
    - Notebook `notebooks/01_eda_y_modelos.ipynb` en la **sección 9** (gráficas finales).
    - `docs/informe_rendimiento.md` como apoyo para las cifras.
 5. **Terminal PowerShell** con el entorno `mlops` activado y el cuerpo de la petición preparado (Paso 4).
@@ -72,8 +72,8 @@ flowchart LR
 - **Matriz de confusión en test** (`TN=597`, `FP=114`, `FN=18`, `TP=19`), **train vs. val vs. test** y **top 10 variables** (`age` domina).
 - Remarcar que estas gráficas **leen los JSON guardados**: el test se evaluó una sola vez.
 
-### Paso 3: Servicio en vivo — Swagger `/docs` (1 min)
-- Abrir `https://stroke-risk-mlops-levi.onrender.com/docs`.
+### Paso 3: Servicio en vivo — Interfaz web `/` y Swagger `/docs` (1 min)
+- Abrir `https://stroke-risk-mlops-levi.onrender.com/` para enseñar la interfaz web clínica del Hospital F5 (estado en vivo, precarga de perfiles, barra de probabilidad frente al umbral `0.11` e historial de BD) y mostrar `https://stroke-risk-mlops-levi.onrender.com/docs`.
 - Ejecutar `GET /health`: `"status": "ok"`, `"model_loaded": true`, `"database_connected": true`, `"run_id": "d554c964…"`, `"decision_threshold": 0.11`.
 
 ### Paso 4: Inferencia clínica, validación y persistencia en BD (3 min)
