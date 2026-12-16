@@ -9,7 +9,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import joblib
 import numpy as np
@@ -50,16 +50,24 @@ class PacienteInput(BaseModel):
         }
     )
 
-    gender: str = Field(..., min_length=1, description="Género del paciente")
+    # Las categorías se restringen a los valores vistos en entrenamiento: un valor desconocido
+    # (p. ej. "hombre") se ignoraría en silencio en el one-hot y daría una predicción sin sentido.
+    gender: Literal["Male", "Female"] = Field(..., description="Género del paciente")
     age: float = Field(..., ge=0.0, le=120.0, description="Edad en años")
     hypertension: int = Field(..., ge=0, le=1, description="1 si tiene hipertensión, 0 si no")
     heart_disease: int = Field(..., ge=0, le=1, description="1 si tiene cardiopatía, 0 si no")
-    ever_married: str = Field(..., min_length=1, description="Estado civil (Yes/No)")
-    work_type: str = Field(..., min_length=1, description="Tipo de ocupación")
-    Residence_type: str = Field(..., min_length=1, description="Tipo de residencia (Urban/Rural)")
+    ever_married: Literal["Yes", "No"] = Field(..., description="Estado civil (Yes/No)")
+    work_type: Literal["Private", "Self-employed", "Govt_job", "children"] = Field(
+        ..., description="Tipo de ocupación"
+    )
+    Residence_type: Literal["Urban", "Rural"] = Field(
+        ..., description="Tipo de residencia (Urban/Rural)"
+    )
     avg_glucose_level: float = Field(..., gt=0.0, description="Nivel medio de glucosa")
     bmi: float | None = Field(default=None, gt=0.0, description="Índice de masa corporal")
-    smoking_status: str = Field(..., min_length=1, description="Hábito tabáquico")
+    smoking_status: Literal["never smoked", "formerly smoked", "smokes", "Unknown"] = Field(
+        ..., description="Hábito tabáquico"
+    )
 
 
 class RootResponse(BaseModel):

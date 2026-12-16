@@ -166,6 +166,29 @@ def test_api_predict_rechaza_entrada_invalida(tmp_path: Path) -> None:
         assert resp.status_code == 422
 
 
+@pytest.mark.parametrize(
+    ("campo", "valor"),
+    [
+        ("gender", "hombre"),
+        ("ever_married", "si"),
+        ("work_type", "Never_worked"),
+        ("Residence_type", "urban"),
+        ("smoking_status", "fuma"),
+    ],
+)
+def test_api_predict_rechaza_categoria_desconocida(tmp_path: Path, campo: str, valor: str) -> None:
+    """Una categoría no vista en entrenamiento se rechaza con 422 en lugar de ignorarse."""
+    modelos_dir = tmp_path / "modelos"
+    _crear_paquete_sklearn_temporal(modelos_dir)
+    app = crear_app(modelos_dir)
+
+    with TestClient(app) as client:
+        invalido = _payload_valido()
+        invalido[campo] = valor
+        resp = client.post("/predict", json=invalido)
+        assert resp.status_code == 422
+
+
 def test_cargar_paquete_modelo_falla_si_falta_preprocesador_o_modelo(tmp_path: Path) -> None:
     """Valida FileNotFoundError cuando falta el preprocesador o el fichero del modelo."""
     modelos_dir = tmp_path / "modelos"

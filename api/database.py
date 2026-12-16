@@ -9,6 +9,7 @@ from typing import Any
 from sqlalchemy import DateTime, Float, Integer, String, create_engine, desc, select, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+from sqlalchemy.pool import StaticPool
 
 DEFAULT_DATABASE_URL = "sqlite:///./predictions.db"
 
@@ -25,6 +26,12 @@ def normalizar_database_url(url: str) -> str:
         if str(ruta.parent) not in ("", "."):
             ruta.parent.mkdir(parents=True, exist_ok=True)
     return limpia
+
+
+def es_sqlite_en_memoria(url: str) -> bool:
+    """Indica si la URL apunta a una base de datos SQLite en memoria."""
+    limpia = url.strip()
+    return limpia in ("sqlite://", "sqlite:///:memory:") or limpia.startswith("sqlite:///:memory:?")
 
 
 class Base(DeclarativeBase):
@@ -89,10 +96,16 @@ class RepositorioPredicciones:
         connect_args: dict[str, Any] = (
             {"check_same_thread": False} if self.database_url.startswith("sqlite") else {}
         )
+        engine_kwargs: dict[str, Any] = {}
+        if es_sqlite_en_memoria(self.database_url):
+            # Una BD SQLite en memoria vive solo mientras dura su conexión: se comparte una
+            # única conexión entre hilos para que las tablas creadas en el arranque persistan.
+            engine_kwargs["poolclass"] = StaticPool
         self.engine: Engine = create_engine(
             self.database_url,
             connect_args=connect_args,
             future=True,
+            **engine_kwargs,
         )
 
     def inicializar(self) -> None:

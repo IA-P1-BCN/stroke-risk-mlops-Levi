@@ -92,3 +92,20 @@ def test_api_persiste_y_lista_predicciones_en_orden_descendente(tmp_path: Path) 
 
         assert client.get("/predictions?limit=0").status_code == 422
         assert client.get("/predictions?limit=101").status_code == 422
+
+
+def test_api_con_sqlite_en_memoria_persiste_y_lista(tmp_path: Path) -> None:
+    """Con ``sqlite:///:memory:`` las tablas creadas en el arranque siguen disponibles."""
+    modelos_dir = tmp_path / "modelos"
+    _crear_paquete_sklearn_temporal(modelos_dir)
+    app = crear_app(modelos_dir, database_url="sqlite:///:memory:")
+
+    with TestClient(app) as client:
+        resp = client.post("/predict", json=_payload_valido())
+        assert resp.status_code == 200
+        assert resp.json()["prediction_id"] == 1
+
+        listado = client.get("/predictions")
+        assert listado.status_code == 200
+        assert len(listado.json()) == 1
+        assert client.get("/health").json()["database_connected"] is True

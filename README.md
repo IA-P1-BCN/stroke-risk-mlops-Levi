@@ -32,7 +32,7 @@ Entrega oficial completada (**2026-12-17**, [ADR-006](obsidian-vault/01_ADR/ADR-
 ```
 ├── data/                       # stroke_dataset.csv (no versionado)
 ├── notebooks/
-│   └── 01_eda_y_modelos.ipynb  # EDA corto, baseline, CV, Keras, desbalance y Optuna
+│   └── 01_eda_y_modelos.ipynb  # EDA, baseline, CV, Keras, desbalance, Optuna, MLflow y test
 ├── src/
 │   ├── preprocesado.py         # limpieza, split estratificado 70/15/15 y ColumnTransformer
 │   ├── metricas.py             # métricas homogéneas, umbral óptimo en val y control de brecha
