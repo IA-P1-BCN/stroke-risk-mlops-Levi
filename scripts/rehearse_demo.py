@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 import tempfile
+import time
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,23 @@ from api.app import crear_app  # noqa: E402
 
 _MIN_RUNS_MLFLOW = 5
 _HTTP_OK = 200
+_HTTP_UNPROCESSABLE = 422
+_ESPERA_ARRANQUE_S = 180.0
+_INTERVALO_REINTENTO_S = 5.0
+
+# Entrada con categorías no vistas en entrenamiento: la API debe rechazarla con 422.
+CASO_INVALIDO: dict[str, Any] = {
+    "gender": "hombre",
+    "age": 67.0,
+    "hypertension": 0,
+    "heart_disease": 1,
+    "ever_married": "Yes",
+    "work_type": "Private",
+    "Residence_type": "Urban",
+    "avg_glucose_level": 228.69,
+    "bmi": 36.6,
+    "smoking_status": "formerly smoked",
+}
 
 CASOS_DEMO: tuple[tuple[str, dict[str, Any]], ...] = (
     (
@@ -110,8 +128,36 @@ def verificar_artefactos_locales(modelos_dir: Path) -> dict[str, Any]:
     }
 
 
+def esperar_servicio(
+    cliente: httpx.Client,
+    *,
+    espera_max_s: float = _ESPERA_ARRANQUE_S,
+    intervalo_s: float = _INTERVALO_REINTENTO_S,
+) -> float:
+    """Reintenta ``GET /health`` hasta que responde 200 y devuelve los segundos esperados.
+
+    El plan gratuito de Render suspende el servicio inactivo: la primera petición
+    despierta el contenedor y puede tardar más de un minuto (arranque en frío).
+    """
+    inicio = time.monotonic()
+    ultimo_error = "sin respuesta"
+    while True:
+        try:
+            resp = cliente.get("/health")
+            if resp.status_code == _HTTP_OK:
+                return time.monotonic() - inicio
+            ultimo_error = f"HTTP {resp.status_code}"
+        except httpx.HTTPError as exc:
+            ultimo_error = f"{type(exc).__name__}: {exc}"
+        if time.monotonic() - inicio >= espera_max_s:
+            raise RuntimeError(
+                f"El servicio no respondió en {espera_max_s:.0f} s ({ultimo_error})."
+            )
+        time.sleep(intervalo_s)
+
+
 def _ejecutar_flujo_http(cliente: TestClient | httpx.Client) -> dict[str, Any]:
-    """Ejecuta las llamadas /, /health, /predict (3 perfiles) y /predictions."""
+    """Ejecuta /, /health, /predict (3 perfiles + 1 inválido) y /predictions."""
     resp_root = cliente.get("/")
     if resp_root.status_code != _HTTP_OK:
         raise RuntimeError(f"GET / devolvió {resp_root.status_code}")
@@ -135,6 +181,13 @@ def _ejecutar_flujo_http(cliente: TestClient | httpx.Client) -> dict[str, Any]:
             raise RuntimeError(f"Falta prediction_id persistido en respuesta: {datos_pred}")
         predicciones.append({"caso": etiqueta, **datos_pred})
 
+    resp_invalido = cliente.post("/predict", json=CASO_INVALIDO)
+    if resp_invalido.status_code != _HTTP_UNPROCESSABLE:
+        raise RuntimeError(
+            "POST /predict con categoría desconocida debía devolver 422; "
+            f"devolvió {resp_invalido.status_code}"
+        )
+
     resp_hist = cliente.get("/predictions?limit=10")
     if resp_hist.status_code != _HTTP_OK:
         raise RuntimeError(f"GET /predictions devolvió {resp_hist.status_code}")
@@ -147,6 +200,7 @@ def _ejecutar_flujo_http(cliente: TestClient | httpx.Client) -> dict[str, Any]:
     return {
         "health": health,
         "predicciones": predicciones,
+        "validacion_422": True,
         "total_historial_consultado": len(historial),
     }
 
@@ -155,6 +209,7 @@ def ejecutar_ensayo_demo(
     *,
     base_url: str | None = None,
     modelos_dir: Path | None = None,
+    espera_max_s: float = _ESPERA_ARRANQUE_S,
 ) -> dict[str, Any]:
     """Ejecuta el ensayo completo en local (TestClient) o contra una URL pública (Render)."""
     ruta_modelos = modelos_dir if modelos_dir is not None else ROOT_DIR / "modelos"
@@ -162,9 +217,10 @@ def ejecutar_ensayo_demo(
 
     if base_url:
         url_limpia = base_url.strip().rstrip("/")
-        with httpx.Client(base_url=url_limpia, timeout=45.0) as cliente:
+        with httpx.Client(base_url=url_limpia, timeout=60.0) as cliente:
+            segundos_arranque = esperar_servicio(cliente, espera_max_s=espera_max_s)
             resultado_api = _ejecutar_flujo_http(cliente)
-        modo = f"remoto ({url_limpia})"
+        modo = f"remoto ({url_limpia}, disponible en {segundos_arranque:.1f} s)"
     else:
         with tempfile.TemporaryDirectory() as tmp_dir:
             db_url = f"sqlite:///{(Path(tmp_dir) / 'demo_rehearsal.db').as_posix()}"
@@ -208,6 +264,7 @@ def _imprimir_resumen(resumen: dict[str, Any]) -> None:
             f"pred={item['stroke_prediction']} ({item['risk_level']}), "
             f"proba={item['stroke_probability']:.4f}"
         )
+    print("  [422] Categoría desconocida (gender='hombre') -> rechazada por validación")
     print("-" * 72)
     print(f"/predictions -> {resumen['total_historial_consultado']} registro(s) verificados en BD.")
     print("RESULTADO DEL ENSAYO: OK")
@@ -223,8 +280,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="URL base de la API desplegada (p. ej. https://stroke-risk-mlops-levi.onrender.com).",
     )
+    parser.add_argument(
+        "--espera-max",
+        type=float,
+        default=_ESPERA_ARRANQUE_S,
+        help="Segundos máximos esperando a que despierte el servicio remoto (por defecto 180).",
+    )
     args = parser.parse_args(argv)
-    resumen = ejecutar_ensayo_demo(base_url=args.base_url)
+    resumen = ejecutar_ensayo_demo(base_url=args.base_url, espera_max_s=args.espera_max)
     _imprimir_resumen(resumen)
     return 0
 
