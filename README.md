@@ -144,7 +144,8 @@ docker compose up --build
 # Ensayo en local (en proceso con TestClient y SQLite temporal)
 python scripts/rehearse_demo.py
 
-# Ensayo contra el despliegue público en Render
+# Ensayo contra el despliegue público en Render (espera hasta 180 s al arranque en frío
+# del plan gratuito y comprueba también el rechazo 422 de entradas inválidas)
 python scripts/rehearse_demo.py --base-url https://stroke-risk-mlops-levi.onrender.com
 ```
 
@@ -193,7 +194,7 @@ Según [ADR-003](obsidian-vault/01_ADR/ADR-003_Regla_Seleccion_MLflow.md):
 
 ## Resultados e informe de rendimiento
 
-Informe técnico completo en [docs/informe_rendimiento.md](docs/informe_rendimiento.md) y guía de defensa/demo en [docs/presentacion_y_demo.md](docs/presentacion_y_demo.md).
+Informe técnico completo en [docs/informe_rendimiento.md](docs/informe_rendimiento.md) y guía de defensa y demo en vivo (checklist previo, comandos PowerShell y plan B) en [docs/presentacion_y_demo.md](docs/presentacion_y_demo.md).
 
 ### Comparativa en validación (Baseline `scikit-learn` vs. variantes Keras en MLflow)
 

@@ -31,48 +31,110 @@ flowchart LR
 | **6** | **Red Keras, Regularización y Optuna** | `Dropout(0.5)` + `L2(1.03e-4)` + `EarlyStopping(patience=8)` + búsqueda Optuna (`10` trials anidados). Trial ganador (`[64, 8, 16]`, `lr=9.72e-4`, `batch_size=16`) logra `val_recall = 0.6757` (+10,81 pts sobre baseline) con `brecha_recall = 0.0082`. |
 | **7** | **MLflow y Regla de Selección (`ADR-003`)** | 5 runs comparables en `ictus-clasificacion` + 10 trials anidados + paquete completo (`modelo.keras`, `preprocesador.joblib`, `config.json`). Filtro `val_precision >= 0.15`, control de overfitting (`<= 0.05`) y máximo `val_recall`. |
 | **8** | **Evaluación Única en Test (`n = 748`)** | `Recall = 0.5135` (`19/37`), `Precision = 0.1429`, `F1 = 0.2235`, **`AUC-ROC = 0.8276`**. Matriz de confusión: `TN=597, FP=114, FN=18, TP=19`. Brecha `Train-Test` en recall (`17,04` pts) explicada por `n=37` positivos sin tocar test; `age` lidera la importancia (`0.2517`). |
-| **9** | **Producto API, BD y Calidad (`pytest` + CI)** | FastAPI (`/`, `/health`, `/predict`, `/predictions`, `/docs`), persistencia SQLAlchemy (SQLite/PostgreSQL), `ruff`, `mypy`, `bandit`, `pip-audit` y `pytest --cov` (> 96 % de cobertura). |
+| **9** | **Producto API, BD y Calidad (`pytest` + CI)** | FastAPI (`/`, `/health`, `/predict`, `/predictions`, `/docs`) con validación estricta de entrada (categorías no vistas → `422`), persistencia SQLAlchemy (SQLite o PostgreSQL con `psycopg`), `ruff`, `mypy`, `bandit`, `pip-audit` y `pytest --cov` (`103` tests, `~98 %` de cobertura). |
 | **10** | **Docker, CD (`Trivy`) y Render en Vivo** | `Dockerfile` no-root con límites de memoria/hilos para TensorFlow (`python:3.12-slim-bookworm`), validado por `hadolint` y `Trivy` sin CVEs críticos/altos con parche, desplegado automáticamente en `https://stroke-risk-mlops-levi.onrender.com`. |
 
 ---
 
-## 3. Guion Cronometrado de Demo en Vivo (5–7 minutos)
+## 3. Guion Cronometrado de Demo en Vivo (6–8 minutos)
 
-### Paso 0: Ensayo automático previo (antes de salir a presentar)
-```bash
-# Modo local (sin necesidad de levantar servidor previo)
-python scripts/rehearse_demo.py
+> Los comandos están en **PowerShell** (Windows), que es desde donde se presenta. Los equivalentes `bash`/`curl` están en el [README](../README.md).
 
-# Modo contra el despliegue público en Render
-python scripts/rehearse_demo.py --base-url https://stroke-risk-mlops-levi.onrender.com
-```
+### Paso 0: Checklist previo (30 min antes de presentar)
+
+1. **Despertar Render y ensayar de extremo a extremo.** El plan gratuito suspende el servicio inactivo y la primera petición puede tardar más de un minuto. El script espera hasta 180 s a que responda `/health` y después ejecuta toda la demo (3 perfiles, rechazo `422` y `/predictions`):
+   ```powershell
+   python scripts/rehearse_demo.py --base-url https://stroke-risk-mlops-levi.onrender.com
+   ```
+   Debe terminar en `RESULTADO DEL ENSAYO: OK`. Repetirlo **5 minutos antes** de empezar para que Render no vuelva a dormirse.
+2. **Ensayo local (plan B listo):**
+   ```powershell
+   python scripts/rehearse_demo.py
+   ```
+3. **Arrancar MLflow UI** en una terminal aparte y dejarla abierta:
+   ```powershell
+   mlflow ui --backend-store-uri sqlite:///mlflow.db
+   ```
+4. **Pestañas abiertas en el navegador:**
+   - MLflow: `http://127.0.0.1:5000` → experimento `ictus-clasificacion`.
+   - Swagger en Render: `https://stroke-risk-mlops-levi.onrender.com/docs`.
+   - Notebook `notebooks/01_eda_y_modelos.ipynb` en la **sección 9** (gráficas finales).
+   - `docs/informe_rendimiento.md` como apoyo para las cifras.
+5. **Terminal PowerShell** con el entorno `mlops` activado y el cuerpo de la petición preparado (Paso 4).
 
 ### Paso 1: Trazabilidad de experimentos en MLflow (1 min)
-```bash
-mlflow ui --backend-store-uri sqlite:///mlflow.db
+- Mostrar el experimento `ictus-clasificacion`: los 5 runs comparables (`01_baseline_logreg_balanced` … `05_keras_mlp_optuna_best`) y los 10 trials de Optuna anidados.
+- Ordenar por `val_recall` y explicar la regla `ADR-003`: `val_precision >= 0.15`, sin alerta de overfitting y máximo `val_recall` → gana `05` (`0.6757`, brecha `0.0082`).
+- Abrir los artefactos del ganador: `model/`, `preprocessor/` y `config.json` (con el umbral `0.11`).
+
+### Paso 2: Resultados en test (1 min) — notebook, sección 9
+- **Comparativa de los 5 runs** y sus brechas `train - val` (barras naranjas = alerta > 5 puntos).
+- **Matriz de confusión en test** (`TN=597`, `FP=114`, `FN=18`, `TP=19`), **train vs. val vs. test** y **top 10 variables** (`age` domina).
+- Remarcar que estas gráficas **leen los JSON guardados**: el test se evaluó una sola vez.
+
+### Paso 3: Servicio en vivo — Swagger `/docs` (1 min)
+- Abrir `https://stroke-risk-mlops-levi.onrender.com/docs`.
+- Ejecutar `GET /health`: `"status": "ok"`, `"model_loaded": true`, `"database_connected": true`, `"run_id": "d554c964…"`, `"decision_threshold": 0.11`.
+
+### Paso 4: Inferencia clínica, validación y persistencia en BD (3 min)
+
+```powershell
+$api = "https://stroke-risk-mlops-levi.onrender.com"   # plan B: "http://127.0.0.1:8000"
+$alto = @{ gender="Male"; age=67.0; hypertension=0; heart_disease=1; ever_married="Yes";
+           work_type="Private"; Residence_type="Urban"; avg_glucose_level=228.69; bmi=36.6;
+           smoking_status="formerly smoked" }
 ```
-- Mostrar el experimento `ictus-clasificacion`, los 5 runs principales y los 10 trials anidados bajo `05_keras_mlp_optuna_best`.
-- Abrir los artefactos del ganador (`model/modelo.keras`, `preprocessor/preprocesador.joblib`, `config.json`).
 
-### Paso 2: Servicio en vivo (Swagger `/docs` o Render) (2 min)
-- Abrir `https://stroke-risk-mlops-levi.onrender.com/docs` (o `http://127.0.0.1:8000/docs` en local).
-- Ejecutar `GET /health` y mostrar `"status": "ok"`, `"model_loaded": true`, `"database_connected": true`, `"run_id": "d554c96403374125ab84c1ab0c27331e"`, `"decision_threshold": 0.11`.
+1. **Perfil alto** (67 años, cardiopatía, glucosa `228.69`):
+   ```powershell
+   Invoke-RestMethod "$api/predict" -Method Post -ContentType "application/json" -Body ($alto | ConvertTo-Json)
+   ```
+   Resultado ensayado: `stroke_prediction = 1`, `risk_level = "alto"`, `stroke_probability ≈ 0.18`. Señalar `prediction_id` y `clinical_disclaimer` (`ADR-004`).
+2. **Perfil bajo** (28 años, sin comorbilidades):
+   ```powershell
+   $bajo = $alto.Clone(); $bajo.gender="Female"; $bajo.age=28.0; $bajo.heart_disease=0
+   $bajo.ever_married="No"; $bajo.Residence_type="Rural"; $bajo.avg_glucose_level=84.5
+   $bajo.bmi=22.1; $bajo.smoking_status="never smoked"
+   Invoke-RestMethod "$api/predict" -Method Post -ContentType "application/json" -Body ($bajo | ConvertTo-Json)
+   ```
+   Resultado ensayado: `stroke_prediction = 0`, `risk_level = "bajo"`, `stroke_probability ≈ 0.0015`.
+3. **`bmi` nulo** (72 años, hipertensión, tabaquismo `Unknown`): el preprocesador imputa la mediana de train sin error de esquema.
+   ```powershell
+   $sinBmi = $alto.Clone(); $sinBmi.age=72.0; $sinBmi.hypertension=1; $sinBmi.heart_disease=0
+   $sinBmi.work_type="Self-employed"; $sinBmi.avg_glucose_level=175.4; $sinBmi.bmi=$null
+   $sinBmi.smoking_status="Unknown"
+   Invoke-RestMethod "$api/predict" -Method Post -ContentType "application/json" -Body ($sinBmi | ConvertTo-Json)
+   ```
+   Resultado ensayado: `stroke_prediction = 1`, `risk_level = "alto"`, `stroke_probability ≈ 0.17`.
+4. **Entrada inválida → `422`** (una categoría no vista en entrenamiento no se ignora en silencio):
+   ```powershell
+   $malo = $alto.Clone(); $malo.gender = "hombre"
+   try { Invoke-RestMethod "$api/predict" -Method Post -ContentType "application/json" -Body ($malo | ConvertTo-Json) }
+   catch { $_.Exception.Response.StatusCode.value__; $_.ErrorDetails.Message }
+   ```
+   Muestra `422` y el detalle con los valores permitidos (`'Male'` o `'Female'`).
+5. **Auditoría en BD (`GET /predictions`):**
+   ```powershell
+   Invoke-RestMethod "$api/predictions?limit=5" | Format-Table id, created_at, age, stroke_prediction, risk_level, stroke_probability
+   ```
+   Cada entrada anonimizada queda guardada con `created_at`, `model_run_id` y `decision_threshold`. La petición `422` **no** se guarda.
 
-### Paso 3: Inferencia clínica y persistencia en BD (2 min)
-1. **Caso perfil alto** (`age=67`, `heart_disease=1`, `avg_glucose_level=228.69`, `bmi=36.6`):
-   ```bash
-   curl -s -X POST https://stroke-risk-mlops-levi.onrender.com/predict \
-     -H "Content-Type: application/json" \
-     -d '{"gender":"Male","age":67.0,"hypertension":0,"heart_disease":1,"ever_married":"Yes","work_type":"Private","Residence_type":"Urban","avg_glucose_level":228.69,"bmi":36.6,"smoking_status":"formerly smoked"}'
-   ```
-   - Señalar `stroke_prediction: 1`, `risk_level: "alto"`, `prediction_id` y `clinical_disclaimer` (`ADR-004`).
-2. **Caso perfil bajo** (`age=28`, sin comorbilidades, `avg_glucose_level=84.5`, `bmi=22.1`): devuelve `stroke_prediction: 0`, `risk_level: "bajo"`.
-3. **Caso robusto con `bmi: null`:** demuestra la imputación automática del preprocesador sin fallo de esquema.
-4. **Auditoría en base de datos (`GET /predictions`):**
-   ```bash
-   curl -s "https://stroke-risk-mlops-levi.onrender.com/predictions?limit=5"
-   ```
-   - Verificar que todas las entradas anonimizadas y sus predicciones quedan persistidas con `created_at`, `model_run_id` y `decision_threshold`.
+> [!NOTE]
+> En Render la BD es SQLite en `/tmp`: el historial se vacía cuando el servicio se reinicia o se redespliega (los `id` vuelven a empezar en `1`). Para persistencia duradera basta con definir `DATABASE_URL` con una PostgreSQL gestionada; el driver `psycopg` ya está incluido.
+
+### Plan B: si Render no responde
+
+Levantar la API en local con el mismo paquete de `modelos/` y repetir el Paso 4 con `$api = "http://127.0.0.1:8000"`:
+
+```powershell
+uvicorn api.app:app --host 127.0.0.1 --port 8000 --env-file .env
+```
+
+O con Docker (persiste la BD en `./db_data`):
+
+```powershell
+docker compose up --build
+```
 
 ---
 
@@ -88,3 +150,9 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db
    En test solo hay `37` casos positivos (`1` caso = `2,70` puntos porcentuales) y el umbral fijo `0.11` es sensible en esa muestra, aunque `AUC-ROC` en test (`0.8276`) supera incluso a validación (`0.8186`, brecha `0.0222`). Reajustar mirando test invalidaría la evaluación por fuga de datos ([ADR-003](../obsidian-vault/01_ADR/ADR-003_Regla_Seleccion_MLflow.md)).
 5. **¿Cómo garantizáis la reproducibilidad en producción?**  
    MLflow empaqueta juntos `modelo.keras`, `preprocesador.joblib` y `config.json` (con el umbral exacto). El contenedor Docker usa versiones fijadas (`requirements-api.txt`), supera `hadolint` y `Trivy` en CI/CD y se despliega en Render solo cuando `CI` y `Trivy` pasan en verde en `main`.
+6. **¿Por qué sale riesgo «alto» con una probabilidad de solo `0.18`?**  
+   Porque el umbral de decisión es `0.11`, elegido en validación para maximizar el recall con `precision >= 0.15` ([ADR-003](../obsidian-vault/01_ADR/ADR-003_Regla_Seleccion_MLflow.md)). Con un `5 %` de prevalencia, un umbral de `0.5` dejaría escapar la mayoría de los ictus. Además, la salida de la red no está calibrada: es una puntuación para ordenar pacientes, no un porcentaje de riesgo, y por eso la API devuelve una clase (`alto`/`bajo`) y no un «riesgo del 18 %».
+7. **¿Qué pasa si llegan datos mal escritos (por ejemplo `"hombre"` o `"urban"`)?**  
+   La API los rechaza con `422` y lista los valores válidos. Antes, el `OneHotEncoder(handle_unknown="ignore")` habría convertido esa categoría en ceros y la red habría devuelto una predicción sin sentido. Las variables numéricas también tienen rangos (`age` entre `0` y `120`, glucosa e IMC positivos).
+8. **¿Influye el IMC? Con `bmi = null` y con `bmi = 36.6` el paciente de 67 años da la misma probabilidad.**  
+   Sí influye, pero poco (importancia por permutación `0.0045 ± 0.0058`). Para ese paciente la red es plana entre IMC `25` y `36.6` (`0.1827`), y la mediana imputada cae en ese tramo; con IMC `15` baja a `0.155` y con `60` a `0.117`. La variable dominante es `age` (`0.2517`).
