@@ -492,9 +492,9 @@
         <p>Prototipo clínico previo a consulta · Red Neuronal Densa (Keras + MLflow + FastAPI)</p>
       </div>
       <div class="header-links">
-        <a class="nav-link" href="/docs" target="_blank" rel="noopener">Swagger /docs</a>
-        <a class="nav-link" href="/api/info" target="_blank" rel="noopener">JSON /api/info</a>
-        <a class="nav-link" href="/health" target="_blank" rel="noopener">Salud /health</a>
+        <a class="nav-link" id="linkDocs" href="/docs" target="_blank" rel="noopener">Swagger /docs</a>
+        <a class="nav-link" id="linkInfo" href="/api/info" target="_blank" rel="noopener">JSON /api/info</a>
+        <a class="nav-link" id="linkHealth" href="/health" target="_blank" rel="noopener">Salud /health</a>
       </div>
     </header>
 
@@ -681,6 +681,15 @@
   </div>
 
   <script>
+    const RENDER_FALLBACK_API = "https://stroke-risk-mlops-levi.onrender.com";
+    const API_BASE = window.location.protocol === "file:" ? RENDER_FALLBACK_API : "";
+
+    if (API_BASE) {
+      document.getElementById("linkDocs").href = API_BASE + "/docs";
+      document.getElementById("linkInfo").href = API_BASE + "/api/info";
+      document.getElementById("linkHealth").href = API_BASE + "/health";
+    }
+
     const PRESETS = {
       alto: {
         gender: "Male",
@@ -738,11 +747,15 @@
       const pillThreshold = document.getElementById("pillThreshold");
       const pillDb = document.getElementById("pillDb");
       try {
-        const resp = await fetch("/health");
+        const resp = await fetch(API_BASE + "/health");
         if (!resp.ok) throw new Error("HTTP " + resp.status);
         const data = await resp.json();
         const apiOk = data.status === "ok";
-        setPill(pillApi, "API: " + data.status, apiOk ? "ok" : "warn");
+        setPill(
+          pillApi,
+          (API_BASE ? "API Render: " : "API: ") + data.status,
+          apiOk ? "ok" : "warn"
+        );
         setPill(
           pillModel,
           data.model_loaded ? "Modelo: " + data.model_type : "Modelo: no cargado",
@@ -758,7 +771,11 @@
           data.database_connected ? "ok" : "warn"
         );
       } catch (_err) {
-        setPill(pillApi, "API: sin respuesta", "warn");
+        setPill(
+          pillApi,
+          API_BASE ? "API Render: despertando o sin red" : "API: sin respuesta",
+          "warn"
+        );
       }
     }
 
@@ -810,7 +827,7 @@
 
     async function cargarHistorial() {
       try {
-        const resp = await fetch("/predictions?limit=15");
+        const resp = await fetch(API_BASE + "/predictions?limit=15");
         if (!resp.ok) throw new Error("HTTP " + resp.status);
         const filas = await resp.json();
         historyBody.replaceChildren();
@@ -876,7 +893,7 @@
       };
 
       try {
-        const resp = await fetch("/predict", {
+        const resp = await fetch(API_BASE + "/predict", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
@@ -889,9 +906,13 @@
           throw new Error("Error " + resp.status + ": " + detail);
         }
         mostrarResultado(body);
+        await cargarSalud();
         await cargarHistorial();
       } catch (err) {
-        errorBox.textContent = err instanceof Error ? err.message : String(err);
+        const msg = err instanceof Error ? err.message : String(err);
+        errorBox.textContent = msg === "Failed to fetch"
+          ? "No se pudo conectar con la API (" + (API_BASE || window.location.origin) + "). Si acabas de despertar Render, espera unos segundos y pulsa de nuevo."
+          : msg;
         errorBox.style.display = "block";
       } finally {
         submitBtn.disabled = false;

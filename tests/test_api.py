@@ -103,6 +103,11 @@ def test_api_sin_modelo_devuelve_degraded_y_503(tmp_path: Path) -> None:
         assert "text/html" in resp_root.headers["content-type"]
         assert "Hospital F5" in resp_root.text
         assert "ADR-004" in resp_root.text
+        assert "stroke-risk-mlops-levi.onrender.com" in resp_root.text
+
+        resp_cors = client.get("/health", headers={"Origin": "null"})
+        assert resp_cors.status_code == 200
+        assert resp_cors.headers.get("access-control-allow-origin") == "*"
 
         resp_info = client.get("/api/info")
         assert resp_info.status_code == 200
