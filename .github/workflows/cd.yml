@@ -46,6 +46,7 @@ jobs:
       - name: Comprobar existencia de Dockerfile
         id: check_dockerfile
         run: |
+          echo "build_date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
           if [ -f Dockerfile ]; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
@@ -63,7 +64,10 @@ jobs:
           context: .
           load: true
           push: false
+          pull: true
           tags: ${{ env.IMAGE_NAME }}:${{ env.IMAGE_SHA }}
+          build-args: |
+            APT_CACHE_BUST=${{ steps.check_dockerfile.outputs.build_date }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
