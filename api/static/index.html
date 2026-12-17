@@ -6,24 +6,28 @@
   <title>Hospital F5 — Clasificación de Riesgo de Ictus</title>
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #edf2f7;
       --surface: #ffffff;
       --surface-alt: #f8fafc;
-      --border: #dce4ef;
+      --border: #d8e2ee;
+      --border-strong: #c2d1e3;
       --text: #0f172a;
       --muted: #475569;
       --primary: #0f4c81;
-      --primary-hover: #0b3a63;
+      --primary-hover: #0a3861;
       --primary-soft: #e8f1fb;
+      --accent: #0284c7;
       --ok-bg: #dcfce7;
       --ok-text: #166534;
+      --ok-border: #86efac;
       --warn-bg: #fef3c7;
       --warn-text: #92400e;
       --warn-border: #f59e0b;
       --high-bg: #fee2e2;
       --high-text: #991b1b;
-      --high-border: #ef4444;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --high-border: #fca5a5;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.07);
       --radius: 14px;
     }
 
@@ -31,122 +35,200 @@
       box-sizing: border-box;
     }
 
+    html,
     body {
       margin: 0;
+      padding: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
-      background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(2, 132, 199, 0.09), transparent 36%),
+        radial-gradient(circle at 88% 92%, rgba(15, 76, 129, 0.09), transparent 38%),
+        var(--bg);
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
     }
 
-    .container {
-      max-width: 1120px;
+    .app-shell {
+      max-width: 1560px;
       margin: 0 auto;
-      padding: 24px 16px 48px;
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    header {
-      background: linear-gradient(135deg, #0b3a63 0%, #0f4c81 60%, #1967a8 100%);
+    @media (min-width: 1024px) and (min-height: 640px) {
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .app-shell {
+        height: 100dvh;
+      }
+    }
+
+    /* Barra superior unificada */
+    .topbar {
+      background: linear-gradient(125deg, #0b3559 0%, #0f4c81 55%, #1666a8 100%);
       color: #ffffff;
       border-radius: var(--radius);
-      padding: 24px 28px;
-      box-shadow: var(--shadow);
+      padding: 10px 18px;
+      box-shadow: var(--shadow-md);
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex: 0 0 auto;
     }
 
-    .brand h1 {
-      margin: 0 0 6px;
-      font-size: 1.55rem;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.08rem;
       font-weight: 700;
       letter-spacing: -0.01em;
+      line-height: 1.2;
     }
 
-    .brand p {
-      margin: 0;
-      font-size: 0.94rem;
-      color: rgba(255, 255, 255, 0.88);
+    .brand-text p {
+      margin: 1px 0 0;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.84);
     }
 
-    .header-links {
+    .topbar-right {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .nav-link {
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 0.86rem;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      transition: background 0.15s ease;
-    }
-
-    .nav-link:hover {
-      background: rgba(255, 255, 255, 0.26);
-    }
-
-    .status-strip {
-      margin-top: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.75rem;
       font-weight: 600;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      white-space: nowrap;
+    }
+
+    .pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      flex-shrink: 0;
     }
 
     .pill.ok {
-      background: var(--ok-bg);
-      color: var(--ok-text);
-      border-color: #bbf7d0;
+      background: rgba(22, 163, 74, 0.24);
+      border-color: rgba(134, 239, 172, 0.55);
+      color: #ecfdf5;
+    }
+
+    .pill.ok .dot {
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.28);
     }
 
     .pill.warn {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border-color: #fde68a;
+      background: rgba(245, 158, 11, 0.24);
+      border-color: rgba(253, 230, 138, 0.6);
+      color: #fef3c7;
     }
 
+    .pill.warn .dot {
+      background: #fbbf24;
+    }
+
+    .header-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      transition: background 0.15s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.26);
+      transform: translateY(-1px);
+    }
+
+    /* Aviso clínico compacto ADR-004 */
     .disclaimer-banner {
-      margin-top: 16px;
-      background: var(--warn-bg);
+      background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
       color: var(--warn-text);
       border: 1px solid #fcd34d;
-      border-left: 5px solid var(--warn-border);
+      border-left: 4px solid var(--warn-border);
       border-radius: 10px;
-      padding: 12px 16px;
-      font-size: 0.9rem;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      box-shadow: var(--shadow-sm);
     }
 
-    .grid {
-      margin-top: 20px;
+    .disclaimer-banner svg {
+      flex-shrink: 0;
+    }
+
+    /* Rejilla principal de 2 columnas en vista única */
+    .main-grid {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 20px;
-      align-items: start;
+      grid-template-columns: minmax(420px, 0.92fr) minmax(460px, 1.08fr);
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
     }
 
-    @media (max-width: 880px) {
-      .grid {
+    @media (max-width: 1023px) {
+      .main-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -155,49 +237,74 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px 24px;
-      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
     }
 
-    .card h2 {
-      margin: 0 0 6px;
-      font-size: 1.15rem;
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      flex: 0 0 auto;
+    }
+
+    .card-title-group h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
       color: var(--text);
     }
 
-    .card-subtitle {
-      margin: 0 0 16px;
-      font-size: 0.88rem;
+    .card-title-group p {
+      margin: 1px 0 0;
+      font-size: 0.77rem;
       color: var(--muted);
     }
 
+    /* Presets */
     .presets {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
+      gap: 6px;
     }
 
     .btn-preset {
       background: var(--primary-soft);
       color: var(--primary);
       border: 1px solid #c9dff7;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.83rem;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .btn-preset:hover {
       background: #d7e8fa;
+      border-color: #9dc5ef;
+    }
+
+    /* Formulario compacto 2x5 */
+    .form-card-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 2px;
     }
 
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      gap: 9px 12px;
     }
 
     @media (max-width: 560px) {
@@ -209,25 +316,36 @@
     .field {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 3px;
     }
 
     .field label {
-      font-size: 0.83rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .field label .hint {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 0.7rem;
     }
 
     .field input,
     .field select {
       width: 100%;
-      padding: 9px 11px;
+      padding: 7px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: var(--surface-alt);
       color: var(--text);
-      font-size: 0.93rem;
+      font-size: 0.85rem;
       font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
 
     .field input:focus,
@@ -238,33 +356,34 @@
       box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
     }
 
-    .field small {
-      color: var(--muted);
-      font-size: 0.76rem;
-    }
-
     .form-actions {
-      margin-top: 20px;
+      margin-top: 12px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 10px;
       flex-wrap: wrap;
+      flex: 0 0 auto;
     }
 
     .btn-primary {
-      background: var(--primary);
+      flex: 1;
+      min-width: 180px;
+      background: linear-gradient(180deg, #135d9b 0%, var(--primary) 100%);
       color: #ffffff;
       border: none;
-      border-radius: 10px;
-      padding: 11px 22px;
-      font-size: 0.95rem;
-      font-weight: 600;
+      border-radius: 9px;
+      padding: 9px 18px;
+      font-size: 0.88rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s ease;
+      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.22);
+      transition: background 0.15s ease, transform 0.1s ease;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-hover) 100%);
+      transform: translateY(-1px);
     }
 
     .btn-primary:disabled {
@@ -277,84 +396,109 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.85rem;
+      padding: 5px 11px;
+      font-size: 0.77rem;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s ease;
     }
 
     .btn-secondary:hover {
-      background: #eef2f7;
+      background: #e9eff6;
     }
 
     .error-box {
-      margin-top: 14px;
-      padding: 10px 14px;
+      margin-top: 8px;
+      padding: 8px 12px;
       border-radius: 8px;
       background: var(--high-bg);
       color: var(--high-text);
       border: 1px solid #fecaca;
-      font-size: 0.86rem;
+      font-size: 0.8rem;
       display: none;
     }
 
+    /* Columna derecha: resultado arriba + historial scrollable abajo */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .result-card-shell {
+      flex: 0 0 auto;
+    }
+
     .result-placeholder {
-      padding: 28px 16px;
+      padding: 18px 14px;
       text-align: center;
       color: var(--muted);
       background: var(--surface-alt);
-      border: 1px dashed var(--border);
+      border: 1px dashed var(--border-strong);
       border-radius: 10px;
-      font-size: 0.92rem;
+      font-size: 0.84rem;
     }
 
     .result-card {
       display: none;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
 
     .risk-badge {
-      padding: 14px 16px;
+      padding: 10px 14px;
       border-radius: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       font-weight: 700;
-      font-size: 1.05rem;
     }
 
     .risk-badge.alto {
-      background: var(--high-bg);
+      background: linear-gradient(90deg, #fee2e2 0%, #fecaca 100%);
       color: var(--high-text);
-      border: 1px solid #fca5a5;
+      border: 1px solid var(--high-border);
     }
 
     .risk-badge.bajo {
-      background: var(--ok-bg);
+      background: linear-gradient(90deg, #dcfce7 0%, #bbf7d0 100%);
       color: var(--ok-text);
-      border: 1px solid #86efac;
+      border: 1px solid var(--ok-border);
+    }
+
+    .risk-title {
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .risk-proba-hero {
+      font-size: 1.05rem;
+      font-weight: 800;
     }
 
     .meter-wrap {
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px;
+      padding: 10px 12px 12px;
     }
 
     .meter-labels {
       display: flex;
       justify-content: space-between;
-      font-size: 0.82rem;
+      font-size: 0.77rem;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       font-weight: 600;
     }
 
     .meter-bar {
       position: relative;
-      height: 14px;
+      height: 11px;
       border-radius: 999px;
       background: #e2e8f0;
       overflow: visible;
@@ -364,16 +508,15 @@
       height: 100%;
       border-radius: 999px;
       width: 0%;
-      background: var(--primary);
       transition: width 0.35s ease, background 0.2s ease;
     }
 
     .meter-fill.alto {
-      background: #dc2626;
+      background: linear-gradient(90deg, #f87171, #dc2626);
     }
 
     .meter-fill.bajo {
-      background: #16a34a;
+      background: linear-gradient(90deg, #4ade80, #16a34a);
     }
 
     .meter-threshold {
@@ -385,85 +528,122 @@
       border-radius: 2px;
     }
 
-    .meta-list {
+    .meta-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin: 0;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .meta-item {
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 9px 11px;
+      padding: 7px 10px;
+      min-width: 0;
     }
 
     .meta-item span {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       color: var(--muted);
     }
 
     .meta-item strong {
-      font-size: 0.9rem;
+      display: block;
+      font-size: 0.82rem;
       color: var(--text);
-      word-break: break-all;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .disclaimer-inline {
-      font-size: 0.82rem;
+      font-size: 0.76rem;
       color: var(--muted);
       background: var(--surface-alt);
       border-left: 3px solid var(--warn-border);
-      padding: 8px 11px;
+      padding: 6px 10px;
       border-radius: 6px;
     }
 
-    .history-card {
-      margin-top: 20px;
+    /* Historial con scroll interno */
+    .history-card-shell {
+      flex: 1;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
     }
 
-    .history-header {
+    .history-controls {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .count-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #c9dff7;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.73rem;
+      font-weight: 700;
     }
 
     .table-wrap {
-      overflow-x: auto;
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.86rem;
+      font-size: 0.8rem;
     }
 
     th,
     td {
-      padding: 10px 10px;
+      padding: 7px 10px;
       text-align: left;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
 
-    th {
-      font-size: 0.78rem;
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      font-size: 0.71rem;
       text-transform: uppercase;
       letter-spacing: 0.03em;
       color: var(--muted);
-      background: var(--surface-alt);
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr.latest-row {
+      background: #f0f9ff;
     }
 
     .tag {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.77rem;
+      font-size: 0.71rem;
       font-weight: 700;
     }
 
@@ -482,202 +662,249 @@
       color: var(--muted);
       padding: 18px;
     }
+
+    @media (max-width: 720px) {
+      .app-shell {
+        padding: 10px 10px 24px;
+      }
+
+      .topbar {
+        padding: 12px 14px;
+      }
+
+      .card {
+        padding: 12px 14px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+  <div class="app-shell">
+    <header class="topbar">
       <div class="brand">
-        <h1>Hospital F5 — Clasificación de Riesgo de Ictus</h1>
-        <p>Prototipo clínico previo a consulta · Red Neuronal Densa (Keras + MLflow + FastAPI)</p>
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Hospital F5 — Clasificación de Riesgo de Ictus</h1>
+          <p>Prototipo clínico previo a consulta · Red Neuronal Keras + MLflow + FastAPI</p>
+        </div>
       </div>
-      <div class="header-links">
-        <a class="nav-link" id="linkDocs" href="/docs" target="_blank" rel="noopener">Swagger /docs</a>
-        <a class="nav-link" id="linkInfo" href="/api/info" target="_blank" rel="noopener">JSON /api/info</a>
-        <a class="nav-link" id="linkHealth" href="/health" target="_blank" rel="noopener">Salud /health</a>
+
+      <div class="topbar-right">
+        <div class="status-pills" id="statusStrip">
+          <span class="pill" id="pillApi"><span class="dot"></span><span>API: comprobando…</span></span>
+          <span class="pill" id="pillModel"><span class="dot"></span><span>Modelo: —</span></span>
+          <span class="pill" id="pillThreshold"><span class="dot"></span><span>Umbral: —</span></span>
+          <span class="pill" id="pillDb"><span class="dot"></span><span>BD: —</span></span>
+        </div>
+        <div class="header-links">
+          <a class="nav-link" id="linkDocs" href="/docs" target="_blank" rel="noopener">Swagger /docs</a>
+          <a class="nav-link" id="linkInfo" href="/api/info" target="_blank" rel="noopener">/api/info</a>
+          <a class="nav-link" id="linkHealth" href="/health" target="_blank" rel="noopener">/health</a>
+        </div>
       </div>
     </header>
 
-    <div class="status-strip" id="statusStrip">
-      <span class="pill" id="pillApi">API: comprobando…</span>
-      <span class="pill" id="pillModel">Modelo: comprobando…</span>
-      <span class="pill" id="pillThreshold">Umbral: —</span>
-      <span class="pill" id="pillDb">Base de datos: comprobando…</span>
+    <div class="disclaimer-banner" role="note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span>
+        <strong>Limitación clínica (ADR-004):</strong> clasificación retrospectiva de apoyo previo a consulta; <strong>no estima riesgo futuro</strong> ni sustituye el criterio diagnóstico médico.
+      </span>
     </div>
 
-    <div class="disclaimer-banner">
-      <strong>Limitación clínica (ADR-004):</strong> el conjunto de datos registra de forma retrospectiva si cada paciente tuvo un ictus. Este sistema clasifica el perfil clínico actual como apoyo informativo previo a consulta: <strong>no estima riesgo futuro</strong> ni sustituye el criterio diagnóstico médico.
-    </div>
-
-    <div class="grid">
+    <main class="main-grid">
       <section class="card">
-        <h2>Datos clínicos del paciente</h2>
-        <p class="card-subtitle">Introduce las 10 variables clínicas o carga un perfil de demostración.</p>
-
-        <div class="presets">
-          <button type="button" class="btn-preset" data-preset="alto">Cargar perfil riesgo alto</button>
-          <button type="button" class="btn-preset" data-preset="bajo">Cargar perfil riesgo bajo</button>
-          <button type="button" class="btn-preset" data-preset="sinBmi">Cargar paciente sin BMI</button>
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>Datos clínicos del paciente</h2>
+            <p>10 variables de entrada o perfil de demostración</p>
+          </div>
+          <div class="presets">
+            <button type="button" class="btn-preset" data-preset="alto">Riesgo alto</button>
+            <button type="button" class="btn-preset" data-preset="bajo">Riesgo bajo</button>
+            <button type="button" class="btn-preset" data-preset="sinBmi">Sin BMI</button>
+          </div>
         </div>
 
-        <form id="predictForm">
-          <div class="form-grid">
-            <div class="field">
-              <label for="gender">Género</label>
-              <select id="gender" name="gender" required>
-                <option value="Male">Male (Hombre)</option>
-                <option value="Female">Female (Mujer)</option>
-              </select>
+        <div class="form-card-body">
+          <form id="predictForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="gender">Género</label>
+                <select id="gender" name="gender" required>
+                  <option value="Male">Male (Hombre)</option>
+                  <option value="Female">Female (Mujer)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="age">Edad <span class="hint">0–120 años</span></label>
+                <input id="age" name="age" type="number" step="0.1" min="0" max="120" value="67" required />
+              </div>
+
+              <div class="field">
+                <label for="hypertension">Hipertensión</label>
+                <select id="hypertension" name="hypertension" required>
+                  <option value="0">0 — No</option>
+                  <option value="1">1 — Sí</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="heart_disease">Cardiopatía</label>
+                <select id="heart_disease" name="heart_disease" required>
+                  <option value="0">0 — No</option>
+                  <option value="1" selected>1 — Sí</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="ever_married">¿Casado/a alguna vez?</label>
+                <select id="ever_married" name="ever_married" required>
+                  <option value="Yes">Yes (Sí)</option>
+                  <option value="No">No</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="work_type">Ocupación</label>
+                <select id="work_type" name="work_type" required>
+                  <option value="Private">Private (Privada)</option>
+                  <option value="Self-employed">Self-employed (Autónomo)</option>
+                  <option value="Govt_job">Govt_job (Sector público)</option>
+                  <option value="children">children (Menor)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="Residence_type">Residencia</label>
+                <select id="Residence_type" name="Residence_type" required>
+                  <option value="Urban">Urban (Urbana)</option>
+                  <option value="Rural">Rural</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="avg_glucose_level">Glucosa media <span class="hint">mg/dL</span></label>
+                <input id="avg_glucose_level" name="avg_glucose_level" type="number" step="0.01" min="0.1" value="228.69" required />
+              </div>
+
+              <div class="field">
+                <label for="bmi">IMC / BMI <span class="hint">opcional (imputado)</span></label>
+                <input id="bmi" name="bmi" type="number" step="0.1" min="0.1" value="36.6" placeholder="Vacío = mediana" />
+              </div>
+
+              <div class="field">
+                <label for="smoking_status">Hábito tabáquico</label>
+                <select id="smoking_status" name="smoking_status" required>
+                  <option value="formerly smoked">formerly smoked (Exfumador/a)</option>
+                  <option value="never smoked">never smoked (Nunca)</option>
+                  <option value="smokes">smokes (Fumador/a)</option>
+                  <option value="Unknown">Unknown (Desconocido)</option>
+                </select>
+              </div>
             </div>
 
-            <div class="field">
-              <label for="age">Edad (años)</label>
-              <input id="age" name="age" type="number" step="0.1" min="0" max="120" value="67" required />
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" id="submitBtn">Clasificar paciente</button>
             </div>
-
-            <div class="field">
-              <label for="hypertension">Hipertensión</label>
-              <select id="hypertension" name="hypertension" required>
-                <option value="0">0 — No</option>
-                <option value="1">1 — Sí</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="heart_disease">Cardiopatía</label>
-              <select id="heart_disease" name="heart_disease" required>
-                <option value="0">0 — No</option>
-                <option value="1" selected>1 — Sí</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="ever_married">¿Casado/a alguna vez?</label>
-              <select id="ever_married" name="ever_married" required>
-                <option value="Yes">Yes (Sí)</option>
-                <option value="No">No</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="work_type">Tipo de ocupación</label>
-              <select id="work_type" name="work_type" required>
-                <option value="Private">Private (Privada)</option>
-                <option value="Self-employed">Self-employed (Autónomo)</option>
-                <option value="Govt_job">Govt_job (Sector público)</option>
-                <option value="children">children (Menor)</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="Residence_type">Tipo de residencia</label>
-              <select id="Residence_type" name="Residence_type" required>
-                <option value="Urban">Urban (Urbana)</option>
-                <option value="Rural">Rural</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="avg_glucose_level">Glucosa media (mg/dL)</label>
-              <input id="avg_glucose_level" name="avg_glucose_level" type="number" step="0.01" min="0.1" value="228.69" required />
-            </div>
-
-            <div class="field">
-              <label for="bmi">IMC / BMI (opcional)</label>
-              <input id="bmi" name="bmi" type="number" step="0.1" min="0.1" value="36.6" placeholder="Opcional (se imputa la mediana)" />
-              <small>Déjalo vacío para probar imputación automática.</small>
-            </div>
-
-            <div class="field">
-              <label for="smoking_status">Hábito tabáquico</label>
-              <select id="smoking_status" name="smoking_status" required>
-                <option value="formerly smoked">formerly smoked (Exfumador/a)</option>
-                <option value="never smoked">never smoked (Nunca)</option>
-                <option value="smokes">smokes (Fumador/a)</option>
-                <option value="Unknown">Unknown (Desconocido)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" class="btn-primary" id="submitBtn">Clasificar paciente</button>
-          </div>
-          <div class="error-box" id="errorBox"></div>
-        </form>
+            <div class="error-box" id="errorBox"></div>
+          </form>
+        </div>
       </section>
 
-      <section class="card">
-        <h2>Resultado de clasificación</h2>
-        <p class="card-subtitle">Salida del modelo Keras frente al umbral calibrado en validación.</p>
-
-        <div class="result-placeholder" id="resultPlaceholder">
-          Pulsa <strong>Clasificar paciente</strong> para obtener la probabilidad estimada, el nivel de riesgo y el ID registrado en la base de datos.
-        </div>
-
-        <div class="result-card" id="resultCard">
-          <div class="risk-badge" id="riskBadge">
-            <span id="riskLabel">—</span>
-            <span id="predClassLabel">—</span>
-          </div>
-
-          <div class="meter-wrap">
-            <div class="meter-labels">
-              <span id="probaText">Probabilidad: —</span>
-              <span id="thresholdText">Umbral: —</span>
-            </div>
-            <div class="meter-bar">
-              <div class="meter-fill" id="meterFill"></div>
-              <div class="meter-threshold" id="meterThreshold" title="Umbral de decisión"></div>
+      <div class="right-col">
+        <section class="card result-card-shell">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2>Resultado de clasificación</h2>
+              <p>Probabilidad del modelo Keras frente al umbral calibrado en validación</p>
             </div>
           </div>
 
-          <div class="meta-list">
-            <div class="meta-item">
-              <span>ID registro en BD</span>
-              <strong id="metaPredId">—</strong>
+          <div class="result-placeholder" id="resultPlaceholder">
+            Pulsa <strong>Clasificar paciente</strong> para obtener la probabilidad estimada, compararla con el umbral de decisión y registrar el caso en la base de datos.
+          </div>
+
+          <div class="result-card" id="resultCard">
+            <div class="risk-badge" id="riskBadge">
+              <span class="risk-title" id="riskLabel">—</span>
+              <span class="risk-proba-hero" id="predClassLabel">—</span>
             </div>
-            <div class="meta-item">
-              <span>MLflow Run ID</span>
-              <strong id="metaRunId">—</strong>
+
+            <div class="meter-wrap">
+              <div class="meter-labels">
+                <span id="probaText">Probabilidad: —</span>
+                <span id="thresholdText">Umbral: —</span>
+              </div>
+              <div class="meter-bar">
+                <div class="meter-fill" id="meterFill"></div>
+                <div class="meter-threshold" id="meterThreshold" title="Umbral de decisión"></div>
+              </div>
+            </div>
+
+            <div class="meta-grid">
+              <div class="meta-item">
+                <span>ID en BD</span>
+                <strong id="metaPredId">—</strong>
+              </div>
+              <div class="meta-item">
+                <span>Clase predicha</span>
+                <strong id="metaClassNum">—</strong>
+              </div>
+              <div class="meta-item">
+                <span>MLflow Run ID</span>
+                <strong id="metaRunId">—</strong>
+              </div>
+            </div>
+
+            <div class="disclaimer-inline" id="metaDisclaimer"></div>
+          </div>
+        </section>
+
+        <section class="card history-card-shell">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2>Historial reciente (Base de Datos)</h2>
+              <p>Últimos 15 registros anonimizados en <code>/predictions</code></p>
+            </div>
+            <div class="history-controls">
+              <span class="count-badge" id="historyCount">0 registros</span>
+              <button type="button" class="btn-secondary" id="refreshBtn">Actualizar</button>
             </div>
           </div>
 
-          <div class="disclaimer-inline" id="metaDisclaimer"></div>
-        </div>
-      </section>
-    </div>
-
-    <section class="card history-card">
-      <div class="history-header">
-        <div>
-          <h2>Historial reciente de predicciones (Base de Datos)</h2>
-          <p class="card-subtitle" style="margin-bottom: 0;">Últimos 15 registros anonimizados persistidos en <code>/predictions</code>.</p>
-        </div>
-        <button type="button" class="btn-secondary" id="refreshBtn">Actualizar historial</button>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Fecha (UTC)</th>
+                  <th>Género</th>
+                  <th>Edad</th>
+                  <th>Glucosa</th>
+                  <th>BMI</th>
+                  <th>Prob.</th>
+                  <th>Nivel</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <tr>
+                  <td colspan="8" class="empty-row">Cargando historial…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Fecha (UTC)</th>
-              <th>Género</th>
-              <th>Edad</th>
-              <th>Glucosa</th>
-              <th>BMI</th>
-              <th>Probabilidad</th>
-              <th>Nivel</th>
-            </tr>
-          </thead>
-          <tbody id="historyBody">
-            <tr>
-              <td colspan="8" class="empty-row">Cargando historial…</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+    </main>
   </div>
 
   <script>
@@ -735,10 +962,14 @@
     const resultPlaceholder = document.getElementById("resultPlaceholder");
     const resultCard = document.getElementById("resultCard");
     const historyBody = document.getElementById("historyBody");
+    const historyCount = document.getElementById("historyCount");
 
     function setPill(el, text, cls) {
-      el.textContent = text;
       el.className = "pill" + (cls ? " " + cls : "");
+      const spans = el.querySelectorAll("span");
+      if (spans.length > 1) {
+        spans[1].textContent = text;
+      }
     }
 
     async function cargarSalud() {
@@ -753,7 +984,7 @@
         const apiOk = data.status === "ok";
         setPill(
           pillApi,
-          (API_BASE ? "API Render: " : "API: ") + data.status,
+          (API_BASE ? "Render: " : "API: ") + data.status,
           apiOk ? "ok" : "warn"
         );
         setPill(
@@ -764,7 +995,7 @@
         const thr = data.decision_threshold !== null && data.decision_threshold !== undefined
           ? Number(data.decision_threshold).toFixed(2)
           : "—";
-        setPill(pillThreshold, "Umbral: " + thr, "");
+        setPill(pillThreshold, "Umbral: " + thr, apiOk ? "ok" : "");
         setPill(
           pillDb,
           data.database_connected ? "BD: conectada" : "BD: sin conexión",
@@ -773,7 +1004,7 @@
       } catch (_err) {
         setPill(
           pillApi,
-          API_BASE ? "API Render: despertando o sin red" : "API: sin respuesta",
+          API_BASE ? "Render: despertando o sin red" : "API: sin respuesta",
           "warn"
         );
       }
@@ -801,13 +1032,13 @@
       const riskBadge = document.getElementById("riskBadge");
       riskBadge.className = "risk-badge " + (alto ? "alto" : "bajo");
       document.getElementById("riskLabel").textContent = alto ? "Riesgo ALTO" : "Riesgo BAJO";
-      document.getElementById("predClassLabel").textContent = "Clase predicha: " + data.stroke_prediction;
 
       const probaPct = Math.max(0, Math.min(100, data.stroke_probability * 100));
       const thrPct = Math.max(0, Math.min(100, data.decision_threshold * 100));
 
-      document.getElementById("probaText").textContent = "Probabilidad: " + probaPct.toFixed(2) + " %";
-      document.getElementById("thresholdText").textContent = "Umbral: " + thrPct.toFixed(1) + " % (" + data.decision_threshold.toFixed(2) + ")";
+      document.getElementById("predClassLabel").textContent = probaPct.toFixed(2) + " %";
+      document.getElementById("probaText").textContent = "Probabilidad estimada: " + probaPct.toFixed(2) + " %";
+      document.getElementById("thresholdText").textContent = "Umbral decisión: " + thrPct.toFixed(1) + " % (" + data.decision_threshold.toFixed(2) + ")";
 
       const meterFill = document.getElementById("meterFill");
       meterFill.className = "meter-fill " + (alto ? "alto" : "bajo");
@@ -815,7 +1046,10 @@
       document.getElementById("meterThreshold").style.left = thrPct.toFixed(2) + "%";
 
       document.getElementById("metaPredId").textContent = data.prediction_id !== null && data.prediction_id !== undefined ? "#" + data.prediction_id : "—";
-      document.getElementById("metaRunId").textContent = data.model_run_id || "—";
+      document.getElementById("metaClassNum").textContent = data.stroke_prediction + " (" + data.risk_level + ")";
+      const runEl = document.getElementById("metaRunId");
+      runEl.textContent = data.model_run_id ? String(data.model_run_id).slice(0, 12) + "…" : "—";
+      runEl.title = data.model_run_id || "";
       document.getElementById("metaDisclaimer").textContent = data.clinical_disclaimer || "";
     }
 
@@ -831,7 +1065,9 @@
         if (!resp.ok) throw new Error("HTTP " + resp.status);
         const filas = await resp.json();
         historyBody.replaceChildren();
-        if (!Array.isArray(filas) || filas.length === 0) {
+        const total = Array.isArray(filas) ? filas.length : 0;
+        historyCount.textContent = total + (total === 1 ? " registro" : " registros");
+        if (total === 0) {
           const tr = document.createElement("tr");
           const td = document.createElement("td");
           td.colSpan = 8;
@@ -841,10 +1077,11 @@
           historyBody.appendChild(tr);
           return;
         }
-        for (const fila of filas) {
+        filas.forEach((fila, idx) => {
           const tr = document.createElement("tr");
+          if (idx === 0) tr.className = "latest-row";
           tr.appendChild(crearCelda("#" + fila.id));
-          tr.appendChild(crearCelda(String(fila.created_at).slice(0, 19).replace("T", " ")));
+          tr.appendChild(crearCelda(String(fila.created_at).slice(11, 19) + " · " + String(fila.created_at).slice(5, 10)));
           tr.appendChild(crearCelda(fila.gender));
           tr.appendChild(crearCelda(String(fila.age)));
           tr.appendChild(crearCelda(Number(fila.avg_glucose_level).toFixed(1)));
@@ -859,9 +1096,10 @@
           tr.appendChild(tdNivel);
 
           historyBody.appendChild(tr);
-        }
+        });
       } catch (_err) {
         historyBody.replaceChildren();
+        historyCount.textContent = "sin conexión";
         const tr = document.createElement("tr");
         const td = document.createElement("td");
         td.colSpan = 8;
