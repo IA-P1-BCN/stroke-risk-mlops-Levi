@@ -55,6 +55,7 @@ Entrega oficial completada (**2026-12-17**, [ADR-006](obsidian-vault/01_ADR/ADR-
 ├── docs/
 │   ├── briefing_ictus_alumnos.md
 │   ├── informe_rendimiento.md  # informe completo de resultados en test y explicabilidad
+│   ├── figuras/                # gráficas del informe (exportadas del notebook)
 │   └── presentacion_y_demo.md  # diapositivas, guion cronometrado de demo y defensa técnica
 ├── obsidian-vault/             # ADRs, Kanban, Daily Stand-ups y bitácora de experimentos
 ├── Dockerfile                  # imagen no-root python:3.12-slim-bookworm validada con hadolint y Trivy
@@ -195,7 +196,7 @@ Según [ADR-003](obsidian-vault/01_ADR/ADR-003_Regla_Seleccion_MLflow.md):
 
 ## Resultados e informe de rendimiento
 
-Informe técnico completo en [docs/informe_rendimiento.md](docs/informe_rendimiento.md) y guía de defensa y demo en vivo (checklist previo, comandos PowerShell, plan B y capturas de cada paso en [docs/demo/capturas/](docs/demo/capturas/)) en [docs/presentacion_y_demo.md](docs/presentacion_y_demo.md).
+Informe técnico completo, con las gráficas de resultados (curvas de pérdida, ROC/PR, desbalance, runs MLflow, matriz de confusión e importancia de variables en [docs/figuras/](docs/figuras/)), en [docs/informe_rendimiento.md](docs/informe_rendimiento.md) y guía de defensa y demo en vivo (checklist previo, comandos PowerShell, plan B y capturas de cada paso en [docs/demo/capturas/](docs/demo/capturas/)) en [docs/presentacion_y_demo.md](docs/presentacion_y_demo.md).
 
 ### Comparativa en validación (Baseline `scikit-learn` vs. variantes Keras en MLflow)
 
@@ -217,6 +218,8 @@ Informe técnico completo en [docs/informe_rendimiento.md](docs/informe_rendimie
 | **Precision (clase 1)** | `0.1781` | `0.1712` | **`0.1429`** | `0.0069` | `0.0353` |
 | **F1-score (clase 1)** | `0.2827` | `0.2732` | **`0.2235`** | `0.0094` | `0.0591` (⚠️ > 5 pts) |
 | **AUC-ROC** | `0.8498` | `0.8186` | **`0.8276`** | `0.0312` | **`0.0222` (✅ ≤ 5 pts)** |
+
+![Matriz de confusión en test, métricas train/val/test e importancia por permutación](docs/figuras/07_test_confusion_importancia.png)
 
 - **Matriz de confusión en test:** `TN = 597`, `FP = 114`, `FN = 18`, `TP = 19` (`133` alertas positivas de `748` pacientes; especificidad del `83,97 %`).
 - **Explicación de la brecha `Train - Test` (`17,04` puntos en recall):** en `AUC-ROC` el modelo generaliza mejor en test (`0.8276`) que en validación (`0.8186`) con una brecha de solo `0.0222`. La variación puntual del recall al umbral fijo `0.11` responde a la varianza muestral al haber solo `37` casos positivos en test (cada caso representa `2,70` puntos porcentuales). Conforme a [ADR-003](obsidian-vault/01_ADR/ADR-003_Regla_Seleccion_MLflow.md), no se reajusta el modelo ni el umbral tras evaluar test.

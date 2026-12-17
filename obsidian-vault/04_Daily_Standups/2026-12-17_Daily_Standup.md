@@ -18,6 +18,7 @@ tags: [daily-standup, agile, hito-5, demo, entrega]
 - Preparada la guía de presentación técnica (10 diapositivas, diagrama Mermaid y defensa individual) y guion de demo en vivo en [docs/presentacion_y_demo.md](../../docs/presentacion_y_demo.md) (Issue `#20`).
 - Implementado y verificado el script reproducible de ensayo end-to-end [scripts/rehearse_demo.py](../../scripts/rehearse_demo.py) junto con [tests/test_rehearse_demo.py](../../tests/test_rehearse_demo.py), validado tanto en local como contra Render (`https://stroke-risk-mlops-levi.onrender.com`).
 - Realizada la auditoría completa del [[03_Kanban_Obsidian|Tablero Kanban]] en Obsidian (`20/20` tarjetas en `Hecho`) y de GitHub Project `#76` (`0` issues abiertas, `5/5` Milestones al `100 %`, niveles 🟢 Esencial, 🟡 Medio y 🟠 Avanzado completados).
+- Revisión final contra el briefing: `ruff`, `mypy` y `pytest --cov` en verde; se incrustan en el [informe](../../docs/informe_rendimiento.md) las gráficas del notebook (`docs/figuras/`: curvas de pérdida, desbalance, ROC/PR, runs MLflow, matriz de confusión e importancia) y se documenta la diferencia entre el mejor trial de Optuna y el run `05`.
 
 ## 2. Bloqueos / Riesgos
 - Ninguno.
