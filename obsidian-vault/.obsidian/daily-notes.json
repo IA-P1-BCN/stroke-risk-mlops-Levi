@@ -1,0 +1,6 @@
+{
+  "folder": "04_Daily_Standups",
+  "format": "YYYY-MM-DD[_Daily_Standup]",
+  "template": "99_Templates/Tpl_Daily_Standup",
+  "autorun": false
+}
