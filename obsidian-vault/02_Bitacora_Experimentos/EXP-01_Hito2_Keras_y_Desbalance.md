@@ -1,18 +1,22 @@
 ---
 tipo: experimento-hito2
-mlflow_run_id: "pendiente-hito3 (evaluación local Hito 2)"
+mlflow_run_id: "c9e330be2cf748c29d46e8a7db0491b9" # run 03_keras_mlp_class_weight (Hito 3)
 mlflow_experiment_name: "ictus-clasificacion"
 fecha: 2026-12-10
 autor: "Equipo Ictus"
 hito: "Hito 2"
 modelo_tipo: "keras_mlp"
-estado: "En evaluación"
+estado: "Superado por EXP-02"
 tags: [experimento, hito-2, keras, desbalance, ictus]
 ---
 
 # EXP-01: Primera Red Neuronal Densa (Keras) y Tratamiento del Desbalance (Hito 2)
 
 ← Volver al [[00_MOC_Proyecto_Ictus|MOC Proyecto Ictus]] | Regla de selección: [[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003]]
+
+> [!NOTE]
+> **Estado final: experimento cerrado y superado por [[02_Bitacora_Experimentos/EXP-02_Hito3_MLflow_y_Seleccion|EXP-02]].**
+> Esta red (`class_weight`, `umbral = 0.66`) se registró en MLflow como el run `03_keras_mlp_class_weight` (`c9e330be2cf748c29d46e8a7db0491b9`). La regla de [[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003]] la descartó por `alerta_overfitting` (`brecha_recall = 0.0697 > 0.05`) y seleccionó `05_keras_mlp_optuna_best`. Por eso **nunca se evaluó en test**: el test se reserva a una única evaluación del modelo ganador.
 
 > [!IMPORTANT]
 > **Regla metodológica estricta ([[01_ADR/ADR-001_Estrategia_Desbalance_5_Porciento|ADR-001]], [[01_ADR/ADR-002_Eleccion_Metricas_Recall_AUC|ADR-002]], [[01_ADR/ADR-003_Regla_Seleccion_MLflow|ADR-003]]):**
@@ -55,10 +59,10 @@ tags: [experimento, hito-2, keras, desbalance, ictus]
 ### 3.2 Métricas detalladas de la Red Neuronal Keras (`umbral = 0.66`)
 | Métrica | Train (`n = 3.486`) | Validación (`n = 747`) | Test *(solo evaluación única Hito 3)* | Brecha `Train - Val` | Brecha `Train - Test` |
 |---|---|---|---|---|---|
-| **Recall (clase 1)** | `0.7184` (`TP=125, FN=49`) | `0.6486` (`TP=24, FN=13`) | *Pendiente (Hito 3 — intacto)* | **`0.0697`** | *Pendiente* |
-| **Precision (clase 1)** | `0.1771` (`FP=581`) | `0.1579` (`FP=128`) | *Pendiente (Hito 3 — intacto)* | `0.0192` | *Pendiente* |
-| **F1-score (clase 1)** | `0.2841` | `0.2540` | *Pendiente (Hito 3 — intacto)* | `0.0301` | *Pendiente* |
-| **AUC-ROC** | `0.8615` | `0.8131` | *Pendiente (Hito 3 — intacto)* | `0.0484` | *Pendiente* |
+| **Recall (clase 1)** | `0.7184` (`TP=125, FN=49`) | `0.6486` (`TP=24, FN=13`) | *No evaluado (no seleccionado)* | **`0.0697`** | *No aplica* |
+| **Precision (clase 1)** | `0.1771` (`FP=581`) | `0.1579` (`FP=128`) | *No evaluado (no seleccionado)* | `0.0192` | *No aplica* |
+| **F1-score (clase 1)** | `0.2841` | `0.2540` | *No evaluado (no seleccionado)* | `0.0301` | *No aplica* |
+| **AUC-ROC** | `0.8615` | `0.8131` | *No evaluado (no seleccionado)* | `0.0484` | *No aplica* |
 
 **Lectura comparativa:**
 - Bajo la restricción de precisión mínima (`>= 0.15`), la Red Neuronal Keras (`umbral = 0.66`) mejora el **`val_recall` en +8,11 puntos porcentuales** respecto al baseline (`0.6486` vs. `0.5676`), manteniendo `val_precision = 0.1579` y un `val_auc_roc` cercano (`0.8131` vs. `0.8207`).
@@ -89,7 +93,9 @@ Todas las estrategias utilizan la arquitectura `(32, 16)` con `Dropout(0.3)`, `L
   - En la red Keras con `class_weight` (`umbral = 0.66`), **`brecha_auc_roc = 0.0484`** queda por debajo del límite de `0.05`, pero **`brecha_recall = 0.0697`** (`0.7184` en train vs. `0.6486` en val) supera los 5 puntos.
   - `EarlyStopping` frenó el entrenamiento en la **época 21** y restauró los pesos de la **época 11** (`val_loss = 0.5240`), evitando que la pérdida en validación siguiera subiendo, aunque el reducido número de positivos en validación (`37` casos; cada caso equivale a ~`2,7` puntos porcentuales de Recall) hace más sensible la métrica.
   - Acción prevista para el cierre del Hito 2 (`#8` y `#9`): ajustar regularización (`Dropout`, `L2`, arquitectura) mediante búsqueda de hiperparámetros sobre validación para intentar situar `brecha_recall <= 0.05` antes de registrar los runs en MLflow (Hito 3).
+  - **Resolución:** la búsqueda con Optuna (`#9`) obtuvo `05_keras_mlp_optuna_best` con `brecha_recall = 0.0082` y `brecha_auc_roc = 0.0312` en `Train - Val`, sin alerta de overfitting (ver [[02_Bitacora_Experimentos/EXP-02_Hito3_MLflow_y_Seleccion|EXP-02]]).
 
 ## 6. Conclusión y siguiente paso
 - Los issues **#6** (primera red densa Keras vs. baseline) y **#7** (comparativa y justificación del tratamiento del desbalance) quedan completados y documentados en `notebooks/01_eda_y_modelos.ipynb` y `modelos/`.
-- **Próximo paso:** Completar el control fino de overfitting (`#8`) y la búsqueda de hiperparámetros (`#9`) en validación para cerrar la Puerta Gate 1 del Hito 2, manteniendo intacto `X_test`/`y_test` hasta el Hito 3.
+- ~~**Próximo paso:** Completar el control fino de overfitting (`#8`) y la búsqueda de hiperparámetros (`#9`) en validación para cerrar la Puerta Gate 1 del Hito 2, manteniendo intacto `X_test`/`y_test` hasta el Hito 3.~~
+- ✅ **Cerrado:** `#8` y `#9` completados y Gate 1 superada. La continuación y la evaluación única en test del modelo seleccionado están en [[02_Bitacora_Experimentos/EXP-02_Hito3_MLflow_y_Seleccion|EXP-02]].
