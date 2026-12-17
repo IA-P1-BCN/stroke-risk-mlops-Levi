@@ -42,6 +42,7 @@ kanban-plugin: basic
 - [x] **Hito 5 · 🟢 Esencial · 📅 2026-12-17:** Presentación técnica y ensayo de demo en vivo (Meta final: 2026-12-17) #hito-5 #esencial
 - [x] **Hito 5 · 🟢 Esencial · 📅 2026-12-16:** Revisión final contra el briefing: validación de categorías en `/predict`, SQLite en memoria y visualizaciones finales del notebook (PR #57) #hito-5 #esencial
 - [x] **Hito 5 · 🟠 Avanzado · 📅 2026-12-16:** Completar dependencias y configuración: driver PostgreSQL `psycopg`, carga de `.env` (`python-dotenv`), kernel Jupyter y `.env.example` alineado con el código #hito-5 #avanzado
+- [x] **Hito 5 · 🟢 Esencial · 📅 2026-12-17:** Revisión final contra el briefing: gráficas de resultados incrustadas en el informe (`docs/figuras/`) y nota sobre Optuna vs. run `05` #hito-5 #esencial
 
 
 

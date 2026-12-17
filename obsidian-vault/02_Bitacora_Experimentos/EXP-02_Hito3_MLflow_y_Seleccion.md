@@ -65,6 +65,8 @@ tags: [experimento, mlflow, optuna, ictus, hito-3]
 - **¿Supera la brecha los 5 puntos?** `[ ] En Train-Val (0.82 pts)  [x] En Train-Test Recall (17.04 pts, ACTIVAR ALERTA)`
 - **Explicación / Diagnóstico:** En validación la regularización (`Dropout=0.5`, `L2`, `EarlyStopping` en época 13) mantuvo la brecha `Train - Val` en solo `0.0082` (recall) y `0.0312` (AUC-ROC). En test, la `AUC-ROC` (`0.8276`) supera incluso a la de validación (`0.8186`) con brecha `Train - Test` de solo `0.0222`; la caída puntual de recall a `0.5135` (`19/37` positivos) se debe a la varianza muestral esperada al contar solo con **37 casos positivos** en el split de test con un umbral fijo en `0.11`. Siguiendo `ADR-003`, no se reajusta el modelo ni el umbral mirando test.
 
+- **Nota (revisión final 2026-12-17):** ningún trial de Optuna bajó de la alerta en recall (mejor `trial 8`: `brecha_recall = 0.0600`, umbral `0.125`). El run `05` reentrena esa configuración con `random_state = 42` y umbral recalculado en validación (`0.11`), quedando en `0.0082`. La variación entre entrenamientos de la misma configuración es de varios puntos; se documenta en [informe §3.3](../../docs/informe_rendimiento.md).
+
 ## 6. Artefactos del paquete en MLflow y `modelos/`
 - [x] Modelo guardado (`model/modelo.keras` en MLflow y `modelos/modelo_final.keras`)
 - [x] Objeto/pipeline de preprocesado (`preprocessor/preprocesador.joblib` en MLflow y `modelos/preprocesador.joblib`)
